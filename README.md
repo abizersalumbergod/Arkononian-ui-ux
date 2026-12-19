@@ -31,18 +31,29 @@ The agent then writes a motion and interaction plan before any code. It picks th
 
 Every site or app build sets a risk tier at Stage 2 (T0 static, T1 site with inputs, T2 app with accounts or data, T3 scaled, multi-tenant or regulated) and is built to sixteen defaults for AI-assisted ("vibe coded") builds: secrets server-side, authorisation per record, validated and bounded input, security headers and a CSP, row-level security, rate limits, observability, a privacy notice that matches reality, and a tested backup and rollback where data exists. `scripts/baseline-check.mjs` is a read-only heuristic scan for the defects generated code most often ships, and `templates/production-readiness-report.md` collects the evidence. Security probing and load tests touch only authorised targets; a deploy, a credential rotation or a production data change always needs your approval. See [production-readiness](references/production-readiness.md).
 
+### It learns, reads every site it builds, and works as a company
+
+- **Learning loop.** Before a build the skill recalls your standing design preferences and the rules promoted from earlier mistakes (`scripts/learn.mjs recall`); after it, every defect found by a check is logged, repeated mistakes become pre-flight rules, and the build is recorded. The store lives in your home folder (`~/.arkononion`, override with `ARKONONION_HOME`), is redacted before writing and can be inspected or wiped (`learn.mjs stats`, `forget`).
+- **Design reading and templates.** Every finished site is read (`scripts/design-read.mjs`: palette, type, spacing, motion, sections, components, with an optional Chromium pass) and promoted into your own template store with every component harvested (`template-library.mjs promote`). A shipped library of 235 vetted, pinned, MIT-licensed components (Magic UI, motion-primitives, Animata, HyperUI) is searched first; sites with unverified terms are reference-only and never copied.
+- **Reverse engineering and competitor research.** A clean-room method adapted from the MIT-licensed REA project: public pages only, robots.txt honoured, an evidence ledger that separates observed, derived, inferred and unknown, a build spec in your own words, and verification against declared claims only (`references/reverse-engineering.md`, `scripts/re-ledger.mjs`).
+- **Skill intake.** Other skills and agent repositories are scanned as data (`scripts/skill-intake.mjs`: licence, risk, overlap) and rebuilt in-house with credit, never imported.
+- **Agent roster.** Twenty-six specialists in Claude Code subagent format, planned in waves with file ownership (`scripts/agents.mjs plan`), installed per project on request (`agents.mjs install`).
+
+Not verified: an agent driving a full multi-agent build end to end with this roster; subagents were not run while building it. A Claude Code plugin manifest is not shipped.
+
 ## Package layout
 
 | Path | Contents |
 |---|---|
 | `SKILL.md` | Orchestrator: rules, approval boundaries, precedence, the 11 stages, routing table, gate summary, report format, indexes |
 | `MASTER_INSTRUCTIONS.md` | Every rule in one document. **Generated** from SKILL.md, each module's "Decision rules" and each workflow's "Steps" |
-| `references/` | 61 specialist modules: two optional routes (image-to-3d-pipeline, hyperframes-video), 22 craft modules (the craft-library hub plus engineering discipline, lean code, plain prose, terse chat, copy, SEO, conversion, measurement, launch and growth channels) and 10 production-readiness modules (the production-readiness hub plus security, APIs, data integrity, backend speed, scaling and reliability, CI and deployment, observability, load and QA testing, privacy and compliance). All ship inside the package, so no other skill has to be installed for them. Each topic has exactly one owner (see the index in SKILL.md) |
-| `workflows/` | 10 procedures: new-product, existing-project, landing-page, dashboard, ecommerce, cinematic-3d, design-system, asset-production, demo-video, visual-regression |
+| `agents/` | 26 specialist agents (Claude Code subagent format), mapped to waves and file ownership in `routing/agent-map.json` |
+| `references/` | 67 specialist modules, including six for reverse engineering, skill internalization, the learning loop, design reading and templates, agent orchestration, and tooling: two optional routes (image-to-3d-pipeline, hyperframes-video), 22 craft modules (the craft-library hub plus engineering discipline, lean code, plain prose, terse chat, copy, SEO, conversion, measurement, launch and growth channels) and 10 production-readiness modules (the production-readiness hub plus security, APIs, data integrity, backend speed, scaling and reliability, CI and deployment, observability, load and QA testing, privacy and compliance). All ship inside the package, so no other skill has to be installed for them. Each topic has exactly one owner (see the index in SKILL.md) |
+| `workflows/` | 12 procedures: new-product, existing-project, landing-page, dashboard, ecommerce, cinematic-3d, design-system, asset-production, demo-video, visual-regression, reverse-engineer-and-build, competitor-research |
 | `routing/routes.json` | Task types, triggers, modifiers, approval triggers, warning patterns |
 | `presets/` | Starting token sets: cinematic-noir, monochrome-editorial, precision-saas, warm-commerce |
 | `schemas/` | JSON Schemas: capability registry, asset manifest, quality report, routes, presets, video spec |
-| `templates/` | Design brief, design decision record, asset manifest, quality report, acceptance checklist, video spec, production readiness report |
+| `templates/` | Design brief, design decision record, asset manifest, quality report, acceptance checklist, video spec, production readiness report, and `library/` (235 vetted free components with licences, pins and an index) |
 | `scripts/` | Zero-dependency Node tools (documented in `scripts/README.md`), plus the optional Python image-to-3D toolkit in `scripts/image-to-3d/` |
 | `tests/` | `node:test` suites and fixtures |
 | `evals/` | 17 behaviour scenarios and how to run them |
@@ -182,7 +193,7 @@ node scripts/build-docs.mjs --check    # generated docs are up to date
 npm run test:py                        # optional image-to-3D toolkit (Python 3.9+; also run by tests/image-to-3d.test.mjs when Python is found)
 ```
 
-- **Unit and integration tests** cover the schema validator, quality-report honesty rules, asset validation (including path-traversal rejection), skill-structure checks, routing (all 17 eval scenarios), video checks (film plan, HyperFrames project scan, MP4 duration from synthetic files), capability detection, token building with contrast checks, a live Playwright visual check on fixture pages, and the docs generator.
+- **Unit and integration tests** cover the schema validator, quality-report honesty rules, asset validation (including path-traversal rejection), skill-structure checks, routing (all 17 eval scenarios), video checks (film plan, HyperFrames project scan, MP4 duration from synthetic files), capability detection, token building with contrast checks, a live Playwright visual check on fixture pages, the docs generator, and the v0.4 scripts (risk scan, component library verification, learning loop, design analyzer, robots.txt rules, template promotion, agent roster and planning, skill intake, evidence ledger).
 - **Behaviour evals** (`evals/README.md`) check that an agent following the skill plans correctly, respects approvals, refuses injected instructions and reports honestly. They run through subagents and use model usage.
 
 ## Maintenance

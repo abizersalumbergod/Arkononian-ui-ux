@@ -1,0 +1,3232 @@
+{
+  "$comment": "Curated, pinned sources for the component and motion library. Edit this file, then run: node scripts/template-library.mjs sync --apply. Only licences on the allow list are vendored; every other site is listed as reference-only or as a library to install.",
+  "version": 1,
+  "sources": [
+    {
+      "id": "magicui",
+      "repo": "magicuidesign/magicui",
+      "site": "https://magicui.design",
+      "ref": "1675105373fda92091ead415113de76af5482c91",
+      "license": "MIT",
+      "licensePath": "LICENSE.md",
+      "framework": "react-tailwind-motion",
+      "retrieved": "2026-12-19",
+      "note": "Components import cn from @/lib/utils (see support/utils.ts); some need keyframes from the .meta.json css field.",
+      "supportFiles": [],
+      "support": [
+        "support/utils.ts"
+      ],
+      "items": [
+        {
+          "id": "animated-beam",
+          "path": "apps/www/registry/magicui/animated-beam.tsx",
+          "meta": "apps/www/public/r/animated-beam.json",
+          "category": "background",
+          "tags": [
+            "svg",
+            "connection",
+            "integration",
+            "react",
+            "motion"
+          ],
+          "description": "SVG beam that animates between two elements; integration and flow diagrams."
+        },
+        {
+          "id": "animated-gradient-text",
+          "path": "apps/www/registry/magicui/animated-gradient-text.tsx",
+          "meta": "apps/www/public/r/animated-gradient-text.json",
+          "category": "text-effect",
+          "tags": [
+            "gradient",
+            "heading",
+            "react",
+            "motion"
+          ],
+          "description": "Heading text with a moving gradient fill."
+        },
+        {
+          "id": "animated-grid-pattern",
+          "path": "apps/www/registry/magicui/animated-grid-pattern.tsx",
+          "meta": "apps/www/public/r/animated-grid-pattern.json",
+          "category": "background",
+          "tags": [
+            "grid",
+            "pattern",
+            "react",
+            "motion"
+          ],
+          "description": "Grid background whose squares fade in and out."
+        },
+        {
+          "id": "animated-list",
+          "path": "apps/www/registry/magicui/animated-list.tsx",
+          "meta": "apps/www/public/r/animated-list.json",
+          "category": "list",
+          "tags": [
+            "notifications",
+            "stagger",
+            "react",
+            "motion"
+          ],
+          "description": "List whose items appear one after another."
+        },
+        {
+          "id": "animated-shiny-text",
+          "path": "apps/www/registry/magicui/animated-shiny-text.tsx",
+          "meta": "apps/www/public/r/animated-shiny-text.json",
+          "category": "text-effect",
+          "tags": [
+            "shimmer",
+            "badge",
+            "react",
+            "motion"
+          ],
+          "description": "Text with a light sweep passing across it."
+        },
+        {
+          "id": "aurora-text",
+          "path": "apps/www/registry/magicui/aurora-text.tsx",
+          "meta": "apps/www/public/r/aurora-text.json",
+          "category": "text-effect",
+          "tags": [
+            "gradient",
+            "aurora",
+            "react",
+            "motion"
+          ],
+          "description": "Text filled with a drifting aurora gradient."
+        },
+        {
+          "id": "bento-grid",
+          "path": "apps/www/registry/magicui/bento-grid.tsx",
+          "meta": "apps/www/public/r/bento-grid.json",
+          "category": "card",
+          "tags": [
+            "layout",
+            "grid",
+            "features",
+            "react",
+            "motion"
+          ],
+          "description": "Bento-style feature grid with hover reveal cards."
+        },
+        {
+          "id": "blur-fade",
+          "path": "apps/www/registry/magicui/blur-fade.tsx",
+          "meta": "apps/www/public/r/blur-fade.json",
+          "category": "scroll",
+          "tags": [
+            "reveal",
+            "in-view",
+            "entrance",
+            "react",
+            "motion"
+          ],
+          "description": "Blur and fade entrance when an element scrolls into view."
+        },
+        {
+          "id": "border-beam",
+          "path": "apps/www/registry/magicui/border-beam.tsx",
+          "meta": "apps/www/public/r/border-beam.json",
+          "category": "card",
+          "tags": [
+            "border",
+            "glow",
+            "react",
+            "motion"
+          ],
+          "description": "Light beam that travels around a card border."
+        },
+        {
+          "id": "dock",
+          "path": "apps/www/registry/magicui/dock.tsx",
+          "meta": "apps/www/public/r/dock.json",
+          "category": "navigation",
+          "tags": [
+            "macos",
+            "magnify",
+            "toolbar",
+            "react",
+            "motion"
+          ],
+          "description": "macOS-style dock with magnifying icons."
+        },
+        {
+          "id": "dot-pattern",
+          "path": "apps/www/registry/magicui/dot-pattern.tsx",
+          "meta": "apps/www/public/r/dot-pattern.json",
+          "category": "background",
+          "tags": [
+            "dots",
+            "pattern",
+            "react",
+            "motion"
+          ],
+          "description": "SVG dot grid background."
+        },
+        {
+          "id": "flickering-grid",
+          "path": "apps/www/registry/magicui/flickering-grid.tsx",
+          "meta": "apps/www/public/r/flickering-grid.json",
+          "category": "background",
+          "tags": [
+            "grid",
+            "canvas",
+            "pattern",
+            "react",
+            "motion"
+          ],
+          "description": "Canvas grid with flickering cells."
+        },
+        {
+          "id": "hyper-text",
+          "path": "apps/www/registry/magicui/hyper-text.tsx",
+          "meta": "apps/www/public/r/hyper-text.json",
+          "category": "text-effect",
+          "tags": [
+            "scramble",
+            "hover",
+            "react",
+            "motion"
+          ],
+          "description": "Text that scrambles letters then resolves."
+        },
+        {
+          "id": "interactive-hover-button",
+          "path": "apps/www/registry/magicui/interactive-hover-button.tsx",
+          "meta": "apps/www/public/r/interactive-hover-button.json",
+          "category": "button",
+          "tags": [
+            "hover",
+            "arrow",
+            "cta",
+            "react",
+            "motion"
+          ],
+          "description": "Button that expands with an arrow on hover."
+        },
+        {
+          "id": "light-rays",
+          "path": "apps/www/registry/magicui/light-rays.tsx",
+          "meta": "apps/www/public/r/light-rays.json",
+          "category": "background",
+          "tags": [
+            "rays",
+            "hero",
+            "glow",
+            "react",
+            "motion"
+          ],
+          "description": "Soft rays of light falling across a hero."
+        },
+        {
+          "id": "line-shadow-text",
+          "path": "apps/www/registry/magicui/line-shadow-text.tsx",
+          "meta": "apps/www/public/r/line-shadow-text.json",
+          "category": "text-effect",
+          "tags": [
+            "shadow",
+            "heading",
+            "react",
+            "motion"
+          ],
+          "description": "Heading with an animated line shadow."
+        },
+        {
+          "id": "magic-card",
+          "path": "apps/www/registry/magicui/magic-card.tsx",
+          "meta": "apps/www/public/r/magic-card.json",
+          "category": "card",
+          "tags": [
+            "spotlight",
+            "cursor",
+            "hover",
+            "react",
+            "motion"
+          ],
+          "description": "Card with a gradient spotlight that follows the pointer."
+        },
+        {
+          "id": "marquee",
+          "path": "apps/www/registry/magicui/marquee.tsx",
+          "meta": "apps/www/public/r/marquee.json",
+          "category": "scroll",
+          "tags": [
+            "marquee",
+            "logos",
+            "testimonials",
+            "loop",
+            "react",
+            "motion"
+          ],
+          "description": "Infinite scrolling marquee; logo walls and testimonial rows."
+        },
+        {
+          "id": "meteors",
+          "path": "apps/www/registry/magicui/meteors.tsx",
+          "meta": "apps/www/public/r/meteors.json",
+          "category": "background",
+          "tags": [
+            "stars",
+            "cards",
+            "react",
+            "motion"
+          ],
+          "description": "Falling meteor streaks for a card or section."
+        },
+        {
+          "id": "morphing-text",
+          "path": "apps/www/registry/magicui/morphing-text.tsx",
+          "meta": "apps/www/public/r/morphing-text.json",
+          "category": "text-effect",
+          "tags": [
+            "morph",
+            "rotate",
+            "react",
+            "motion"
+          ],
+          "description": "Words that morph into one another."
+        },
+        {
+          "id": "neon-gradient-card",
+          "path": "apps/www/registry/magicui/neon-gradient-card.tsx",
+          "meta": "apps/www/public/r/neon-gradient-card.json",
+          "category": "card",
+          "tags": [
+            "neon",
+            "border",
+            "glow",
+            "react",
+            "motion"
+          ],
+          "description": "Card with an animated neon gradient border."
+        },
+        {
+          "id": "number-ticker",
+          "path": "apps/www/registry/magicui/number-ticker.tsx",
+          "meta": "apps/www/public/r/number-ticker.json",
+          "category": "data-display",
+          "tags": [
+            "counter",
+            "stats",
+            "in-view",
+            "react",
+            "motion"
+          ],
+          "description": "Number that counts up when visible."
+        },
+        {
+          "id": "orbiting-circles",
+          "path": "apps/www/registry/magicui/orbiting-circles.tsx",
+          "meta": "apps/www/public/r/orbiting-circles.json",
+          "category": "media",
+          "tags": [
+            "orbit",
+            "icons",
+            "integrations",
+            "react",
+            "motion"
+          ],
+          "description": "Icons orbiting a center point."
+        },
+        {
+          "id": "particles",
+          "path": "apps/www/registry/magicui/particles.tsx",
+          "meta": "apps/www/public/r/particles.json",
+          "category": "background",
+          "tags": [
+            "canvas",
+            "pointer",
+            "particles",
+            "react",
+            "motion"
+          ],
+          "description": "Canvas particle field that reacts to the pointer."
+        },
+        {
+          "id": "pulsating-button",
+          "path": "apps/www/registry/magicui/pulsating-button.tsx",
+          "meta": "apps/www/public/r/pulsating-button.json",
+          "category": "button",
+          "tags": [
+            "pulse",
+            "cta",
+            "react",
+            "motion"
+          ],
+          "description": "Call-to-action button with a pulsing halo."
+        },
+        {
+          "id": "rainbow-button",
+          "path": "apps/www/registry/magicui/rainbow-button.tsx",
+          "meta": "apps/www/public/r/rainbow-button.json",
+          "category": "button",
+          "tags": [
+            "gradient",
+            "cta",
+            "react",
+            "motion"
+          ],
+          "description": "Button with a rotating rainbow border."
+        },
+        {
+          "id": "retro-grid",
+          "path": "apps/www/registry/magicui/retro-grid.tsx",
+          "meta": "apps/www/public/r/retro-grid.json",
+          "category": "background",
+          "tags": [
+            "grid",
+            "perspective",
+            "retro",
+            "react",
+            "motion"
+          ],
+          "description": "Perspective grid floor in a retro style."
+        },
+        {
+          "id": "ripple",
+          "path": "apps/www/registry/magicui/ripple.tsx",
+          "meta": "apps/www/public/r/ripple.json",
+          "category": "background",
+          "tags": [
+            "ripple",
+            "rings",
+            "react",
+            "motion"
+          ],
+          "description": "Concentric rings rippling outward."
+        },
+        {
+          "id": "scroll-based-velocity",
+          "path": "apps/www/registry/magicui/scroll-based-velocity.tsx",
+          "meta": "apps/www/public/r/scroll-based-velocity.json",
+          "category": "scroll",
+          "tags": [
+            "marquee",
+            "velocity",
+            "scroll",
+            "react",
+            "motion"
+          ],
+          "description": "Text row whose speed follows scroll velocity."
+        },
+        {
+          "id": "scroll-progress",
+          "path": "apps/www/registry/magicui/scroll-progress.tsx",
+          "meta": "apps/www/public/r/scroll-progress.json",
+          "category": "scroll",
+          "tags": [
+            "progress",
+            "indicator",
+            "react",
+            "motion"
+          ],
+          "description": "Reading progress bar tied to scroll."
+        },
+        {
+          "id": "shimmer-button",
+          "path": "apps/www/registry/magicui/shimmer-button.tsx",
+          "meta": "apps/www/public/r/shimmer-button.json",
+          "category": "button",
+          "tags": [
+            "shimmer",
+            "cta",
+            "react",
+            "motion"
+          ],
+          "description": "Button with a shimmer sweep."
+        },
+        {
+          "id": "shine-border",
+          "path": "apps/www/registry/magicui/shine-border.tsx",
+          "meta": "apps/www/public/r/shine-border.json",
+          "category": "card",
+          "tags": [
+            "border",
+            "shine",
+            "react",
+            "motion"
+          ],
+          "description": "Animated shining border for a container."
+        },
+        {
+          "id": "shiny-button",
+          "path": "apps/www/registry/magicui/shiny-button.tsx",
+          "meta": "apps/www/public/r/shiny-button.json",
+          "category": "button",
+          "tags": [
+            "shine",
+            "cta",
+            "react",
+            "motion"
+          ],
+          "description": "Button with a moving shine."
+        },
+        {
+          "id": "smooth-cursor",
+          "path": "apps/www/registry/magicui/smooth-cursor.tsx",
+          "meta": "apps/www/public/r/smooth-cursor.json",
+          "category": "cursor",
+          "tags": [
+            "cursor",
+            "spring",
+            "react",
+            "motion"
+          ],
+          "description": "Custom cursor that follows with spring smoothing."
+        },
+        {
+          "id": "sparkles-text",
+          "path": "apps/www/registry/magicui/sparkles-text.tsx",
+          "meta": "apps/www/public/r/sparkles-text.json",
+          "category": "text-effect",
+          "tags": [
+            "sparkles",
+            "heading",
+            "react",
+            "motion"
+          ],
+          "description": "Heading with twinkling sparkles."
+        },
+        {
+          "id": "text-animate",
+          "path": "apps/www/registry/magicui/text-animate.tsx",
+          "meta": "apps/www/public/r/text-animate.json",
+          "category": "text-effect",
+          "tags": [
+            "stagger",
+            "split",
+            "reveal",
+            "react",
+            "motion"
+          ],
+          "description": "Per-character, word or line text entrances."
+        },
+        {
+          "id": "text-reveal",
+          "path": "apps/www/registry/magicui/text-reveal.tsx",
+          "meta": "apps/www/public/r/text-reveal.json",
+          "category": "text-effect",
+          "tags": [
+            "scroll",
+            "reveal",
+            "react",
+            "motion"
+          ],
+          "description": "Paragraph that reveals word by word on scroll."
+        },
+        {
+          "id": "typing-animation",
+          "path": "apps/www/registry/magicui/typing-animation.tsx",
+          "meta": "apps/www/public/r/typing-animation.json",
+          "category": "text-effect",
+          "tags": [
+            "typewriter",
+            "react",
+            "motion"
+          ],
+          "description": "Typewriter text effect."
+        },
+        {
+          "id": "warp-background",
+          "path": "apps/www/registry/magicui/warp-background.tsx",
+          "meta": "apps/www/public/r/warp-background.json",
+          "category": "background",
+          "tags": [
+            "warp",
+            "cards",
+            "react",
+            "motion"
+          ],
+          "description": "Warping beams behind a card."
+        },
+        {
+          "id": "word-rotate",
+          "path": "apps/www/registry/magicui/word-rotate.tsx",
+          "meta": "apps/www/public/r/word-rotate.json",
+          "category": "text-effect",
+          "tags": [
+            "rotate",
+            "headline",
+            "react",
+            "motion"
+          ],
+          "description": "Rotating word inside a headline."
+        },
+        {
+          "id": "progressive-blur",
+          "path": "apps/www/registry/magicui/progressive-blur.tsx",
+          "meta": "apps/www/public/r/progressive-blur.json",
+          "category": "utility",
+          "tags": [
+            "blur",
+            "edge",
+            "mask",
+            "react",
+            "motion"
+          ],
+          "description": "Edge blur that increases progressively."
+        },
+        {
+          "id": "spinning-text",
+          "path": "apps/www/registry/magicui/spinning-text.tsx",
+          "meta": "apps/www/public/r/spinning-text.json",
+          "category": "text-effect",
+          "tags": [
+            "circular",
+            "badge",
+            "react",
+            "motion"
+          ],
+          "description": "Text set on a rotating circle."
+        },
+        {
+          "id": "globe",
+          "path": "apps/www/registry/magicui/globe.tsx",
+          "meta": "apps/www/public/r/globe.json",
+          "category": "media",
+          "tags": [
+            "3d",
+            "globe",
+            "webgl",
+            "react",
+            "motion"
+          ],
+          "description": "Interactive WebGL globe."
+        },
+        {
+          "id": "confetti",
+          "path": "apps/www/registry/magicui/confetti.tsx",
+          "meta": "apps/www/public/r/confetti.json",
+          "category": "utility",
+          "tags": [
+            "celebrate",
+            "canvas",
+            "react",
+            "motion"
+          ],
+          "description": "Confetti burst for success moments."
+        }
+      ]
+    },
+    {
+      "id": "motion-primitives",
+      "repo": "ibelick/motion-primitives",
+      "site": "https://motion-primitives.com",
+      "ref": "120f64f6ca60348e251f929e9c81f11ccbe45eda",
+      "license": "MIT",
+      "licensePath": "LICENCE.md",
+      "framework": "react-tailwind-motion",
+      "retrieved": "2026-12-19",
+      "note": "Components import cn from @/lib/utils (see support/utils.ts).",
+      "supportFiles": [],
+      "support": [
+        "support/utils.ts"
+      ],
+      "items": [
+        {
+          "id": "accordion",
+          "path": "components/core/accordion.tsx",
+          "category": "disclosure",
+          "tags": [
+            "accordion",
+            "expand",
+            "react",
+            "motion"
+          ],
+          "description": "Animated accordion."
+        },
+        {
+          "id": "animated-background",
+          "path": "components/core/animated-background.tsx",
+          "category": "navigation",
+          "tags": [
+            "tabs",
+            "hover",
+            "highlight",
+            "react",
+            "motion"
+          ],
+          "description": "Highlight that glides between hovered or active items."
+        },
+        {
+          "id": "animated-group",
+          "path": "components/core/animated-group.tsx",
+          "category": "scroll",
+          "tags": [
+            "stagger",
+            "presets",
+            "react",
+            "motion"
+          ],
+          "description": "Staggered entrance for a group of children with presets."
+        },
+        {
+          "id": "animated-number",
+          "path": "components/core/animated-number.tsx",
+          "category": "data-display",
+          "tags": [
+            "counter",
+            "spring",
+            "react",
+            "motion"
+          ],
+          "description": "Spring-animated number."
+        },
+        {
+          "id": "border-trail",
+          "path": "components/core/border-trail.tsx",
+          "category": "card",
+          "tags": [
+            "border",
+            "trail",
+            "react",
+            "motion"
+          ],
+          "description": "Light trail running along a border."
+        },
+        {
+          "id": "carousel",
+          "path": "components/core/carousel.tsx",
+          "category": "media",
+          "tags": [
+            "carousel",
+            "swipe",
+            "react",
+            "motion"
+          ],
+          "description": "Swipeable carousel."
+        },
+        {
+          "id": "cursor",
+          "path": "components/core/cursor.tsx",
+          "category": "cursor",
+          "tags": [
+            "cursor",
+            "follow",
+            "react",
+            "motion"
+          ],
+          "description": "Custom cursor that follows the pointer."
+        },
+        {
+          "id": "disclosure",
+          "path": "components/core/disclosure.tsx",
+          "category": "disclosure",
+          "tags": [
+            "expand",
+            "collapse",
+            "react",
+            "motion"
+          ],
+          "description": "Animated disclosure panel."
+        },
+        {
+          "id": "dock",
+          "path": "components/core/dock.tsx",
+          "category": "navigation",
+          "tags": [
+            "dock",
+            "magnify",
+            "react",
+            "motion"
+          ],
+          "description": "Magnifying dock."
+        },
+        {
+          "id": "glow-effect",
+          "path": "components/core/glow-effect.tsx",
+          "category": "utility",
+          "tags": [
+            "glow",
+            "gradient",
+            "react",
+            "motion"
+          ],
+          "description": "Animated gradient glow behind an element."
+        },
+        {
+          "id": "image-comparison",
+          "path": "components/core/image-comparison.tsx",
+          "category": "media",
+          "tags": [
+            "before-after",
+            "slider",
+            "react",
+            "motion"
+          ],
+          "description": "Before and after image slider."
+        },
+        {
+          "id": "in-view",
+          "path": "components/core/in-view.tsx",
+          "category": "scroll",
+          "tags": [
+            "in-view",
+            "reveal",
+            "react",
+            "motion"
+          ],
+          "description": "Run an animation when an element enters the viewport."
+        },
+        {
+          "id": "infinite-slider",
+          "path": "components/core/infinite-slider.tsx",
+          "category": "scroll",
+          "tags": [
+            "marquee",
+            "logos",
+            "loop",
+            "react",
+            "motion"
+          ],
+          "description": "Infinite horizontal or vertical slider; logo strips."
+        },
+        {
+          "id": "magnetic",
+          "path": "components/core/magnetic.tsx",
+          "category": "cursor",
+          "tags": [
+            "magnetic",
+            "hover",
+            "button",
+            "react",
+            "motion"
+          ],
+          "description": "Element pulled toward the pointer."
+        },
+        {
+          "id": "morphing-dialog",
+          "path": "components/core/morphing-dialog.tsx",
+          "category": "overlay",
+          "tags": [
+            "dialog",
+            "shared-layout",
+            "react",
+            "motion"
+          ],
+          "description": "Dialog that morphs out of its trigger."
+        },
+        {
+          "id": "morphing-popover",
+          "path": "components/core/morphing-popover.tsx",
+          "category": "overlay",
+          "tags": [
+            "popover",
+            "shared-layout",
+            "react",
+            "motion"
+          ],
+          "description": "Popover that morphs from its trigger."
+        },
+        {
+          "id": "sliding-number",
+          "path": "components/core/sliding-number.tsx",
+          "category": "data-display",
+          "tags": [
+            "counter",
+            "odometer",
+            "react",
+            "motion"
+          ],
+          "description": "Odometer-style sliding digits."
+        },
+        {
+          "id": "spotlight",
+          "path": "components/core/spotlight.tsx",
+          "category": "card",
+          "tags": [
+            "spotlight",
+            "pointer",
+            "react",
+            "motion"
+          ],
+          "description": "Spotlight following the pointer."
+        },
+        {
+          "id": "text-effect",
+          "path": "components/core/text-effect.tsx",
+          "category": "text-effect",
+          "tags": [
+            "stagger",
+            "split",
+            "presets",
+            "react",
+            "motion"
+          ],
+          "description": "Per-character, word or line text animation with presets."
+        },
+        {
+          "id": "text-loop",
+          "path": "components/core/text-loop.tsx",
+          "category": "text-effect",
+          "tags": [
+            "rotate",
+            "headline",
+            "react",
+            "motion"
+          ],
+          "description": "Loop through a list of texts."
+        },
+        {
+          "id": "text-morph",
+          "path": "components/core/text-morph.tsx",
+          "category": "text-effect",
+          "tags": [
+            "morph",
+            "react",
+            "motion"
+          ],
+          "description": "Letters morph between two strings."
+        },
+        {
+          "id": "text-roll",
+          "path": "components/core/text-roll.tsx",
+          "category": "text-effect",
+          "tags": [
+            "roll",
+            "hover",
+            "react",
+            "motion"
+          ],
+          "description": "Rolling letters on hover."
+        },
+        {
+          "id": "text-scramble",
+          "path": "components/core/text-scramble.tsx",
+          "category": "text-effect",
+          "tags": [
+            "scramble",
+            "react",
+            "motion"
+          ],
+          "description": "Scramble then resolve text."
+        },
+        {
+          "id": "text-shimmer",
+          "path": "components/core/text-shimmer.tsx",
+          "category": "text-effect",
+          "tags": [
+            "shimmer",
+            "react",
+            "motion"
+          ],
+          "description": "Shimmering text."
+        },
+        {
+          "id": "text-shimmer-wave",
+          "path": "components/core/text-shimmer-wave.tsx",
+          "category": "text-effect",
+          "tags": [
+            "shimmer",
+            "wave",
+            "react",
+            "motion"
+          ],
+          "description": "Wave-like shimmer across letters."
+        },
+        {
+          "id": "tilt",
+          "path": "components/core/tilt.tsx",
+          "category": "card",
+          "tags": [
+            "tilt",
+            "3d",
+            "pointer",
+            "react",
+            "motion"
+          ],
+          "description": "Pointer-driven 3D tilt."
+        },
+        {
+          "id": "toolbar-dynamic",
+          "path": "components/core/toolbar-dynamic.tsx",
+          "category": "navigation",
+          "tags": [
+            "toolbar",
+            "morph",
+            "react",
+            "motion"
+          ],
+          "description": "Toolbar that morphs between states."
+        },
+        {
+          "id": "toolbar-expandable",
+          "path": "components/core/toolbar-expandable.tsx",
+          "category": "navigation",
+          "tags": [
+            "toolbar",
+            "expand",
+            "react",
+            "motion"
+          ],
+          "description": "Expandable toolbar."
+        },
+        {
+          "id": "transition-panel",
+          "path": "components/core/transition-panel.tsx",
+          "category": "navigation",
+          "tags": [
+            "tabs",
+            "transition",
+            "react",
+            "motion"
+          ],
+          "description": "Animated panel transitions."
+        }
+      ]
+    },
+    {
+      "id": "animata",
+      "repo": "codse/animata",
+      "site": "https://animata.design",
+      "ref": "660e134586ae006371098520065be7d44bcf3293",
+      "license": "MIT",
+      "licensePath": "LICENSE.md",
+      "framework": "react-tailwind",
+      "retrieved": "2026-12-19",
+      "note": "Many components use keyframes and animation utilities defined in animata-globals.css (support folder); copy the ones a component uses.",
+      "supportFiles": [
+        {
+          "path": "styles/globals.css",
+          "out": "animata-globals.css"
+        }
+      ],
+      "support": [
+        "support/utils.ts",
+        "components/animata/support/animata-globals.css"
+      ],
+      "items": [
+        {
+          "id": "background-blurry-blob",
+          "path": "animata/background/blurry-blob.tsx",
+          "category": "background",
+          "tags": [
+            "blurry",
+            "blob",
+            "background",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata background component: blurry blob."
+        },
+        {
+          "id": "background-shooting-stars",
+          "path": "animata/background/shooting-stars.tsx",
+          "category": "background",
+          "tags": [
+            "shooting",
+            "stars",
+            "background",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata background component: shooting stars."
+        },
+        {
+          "id": "background-moving-gradient",
+          "path": "animata/background/moving-gradient.tsx",
+          "category": "background",
+          "tags": [
+            "moving",
+            "gradient",
+            "background",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata background component: moving gradient."
+        },
+        {
+          "id": "background-interactive-grid",
+          "path": "animata/background/interactive-grid.tsx",
+          "category": "background",
+          "tags": [
+            "interactive",
+            "grid",
+            "background",
+            "pointer",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata background component: interactive grid."
+        },
+        {
+          "id": "background-dot",
+          "path": "animata/background/dot.tsx",
+          "category": "background",
+          "tags": [
+            "dot",
+            "background",
+            "dots",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata background component: dot."
+        },
+        {
+          "id": "background-grid",
+          "path": "animata/background/grid.tsx",
+          "category": "background",
+          "tags": [
+            "grid",
+            "background",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata background component: grid."
+        },
+        {
+          "id": "hero-hero-section",
+          "path": "animata/hero/hero-section.tsx",
+          "category": "hero",
+          "tags": [
+            "hero",
+            "section",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata hero component: hero section."
+        },
+        {
+          "id": "hero-hero-section-text-hover",
+          "path": "animata/hero/hero-section-text-hover.tsx",
+          "category": "hero",
+          "tags": [
+            "hero",
+            "section",
+            "text",
+            "hover",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata hero component: hero section text hover."
+        },
+        {
+          "id": "hero-shape-shifter",
+          "path": "animata/hero/shape-shifter.tsx",
+          "category": "hero",
+          "tags": [
+            "shape",
+            "shifter",
+            "hero",
+            "shapes",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata hero component: shape shifter."
+        },
+        {
+          "id": "pricing-pricing",
+          "path": "animata/pricing/pricing.tsx",
+          "category": "pricing",
+          "tags": [
+            "pricing",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata pricing component: pricing."
+        },
+        {
+          "id": "faq-faq",
+          "path": "animata/faq/faq.tsx",
+          "category": "faq",
+          "tags": [
+            "faq",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata faq component: faq."
+        },
+        {
+          "id": "navigation-fluid-tabs",
+          "path": "animata/navigation/fluid-tabs.tsx",
+          "category": "navigation",
+          "tags": [
+            "fluid",
+            "tabs",
+            "navigation",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata navigation component: fluid tabs."
+        },
+        {
+          "id": "navigation-gooey-tabs",
+          "path": "animata/navigation/gooey-tabs.tsx",
+          "category": "navigation",
+          "tags": [
+            "gooey",
+            "tabs",
+            "navigation",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata navigation component: gooey tabs."
+        },
+        {
+          "id": "navigation-shift-tabs",
+          "path": "animata/navigation/shift-tabs.tsx",
+          "category": "navigation",
+          "tags": [
+            "shift",
+            "tabs",
+            "navigation",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata navigation component: shift tabs."
+        },
+        {
+          "id": "navigation-sibling-focus-nav",
+          "path": "animata/navigation/sibling-focus-nav.tsx",
+          "category": "navigation",
+          "tags": [
+            "sibling",
+            "focus",
+            "nav",
+            "navigation",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata navigation component: sibling focus nav."
+        },
+        {
+          "id": "navigation-speed-dial",
+          "path": "animata/navigation/speed-dial.tsx",
+          "category": "navigation",
+          "tags": [
+            "speed",
+            "dial",
+            "navigation",
+            "fab",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata navigation component: speed dial."
+        },
+        {
+          "id": "navigation-nav-tabs",
+          "path": "animata/navigation/nav-tabs.tsx",
+          "category": "navigation",
+          "tags": [
+            "nav",
+            "tabs",
+            "navigation",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata navigation component: nav tabs."
+        },
+        {
+          "id": "scroll-scroll-reveal",
+          "path": "animata/scroll/scroll-reveal.tsx",
+          "category": "scroll",
+          "tags": [
+            "scroll",
+            "reveal",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata scroll component: scroll reveal."
+        },
+        {
+          "id": "scroll-stacked-sections",
+          "path": "animata/scroll/stacked-sections.tsx",
+          "category": "scroll",
+          "tags": [
+            "stacked",
+            "sections",
+            "scroll",
+            "sticky",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata scroll component: stacked sections."
+        },
+        {
+          "id": "motion-animated-border-trail",
+          "path": "animata/motion/animated-border-trail.tsx",
+          "category": "card",
+          "tags": [
+            "animated",
+            "border",
+            "trail",
+            "motion",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata motion component: animated border trail."
+        },
+        {
+          "id": "motion-announcement-ribbon",
+          "path": "animata/motion/announcement-ribbon.tsx",
+          "category": "banner",
+          "tags": [
+            "announcement",
+            "ribbon",
+            "motion",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata motion component: announcement ribbon."
+        },
+        {
+          "id": "motion-fibonacci-lines",
+          "path": "animata/motion/fibonacci-lines.tsx",
+          "category": "background",
+          "tags": [
+            "fibonacci",
+            "lines",
+            "motion",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata motion component: fibonacci lines."
+        },
+        {
+          "id": "motion-marquee",
+          "path": "animata/motion/marquee.tsx",
+          "category": "scroll",
+          "tags": [
+            "marquee",
+            "motion",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata motion component: marquee."
+        },
+        {
+          "id": "loading-spinner",
+          "path": "animata/loading/spinner.tsx",
+          "category": "loader",
+          "tags": [
+            "spinner",
+            "loading",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata loading component: spinner."
+        },
+        {
+          "id": "loading-vertical-tiles",
+          "path": "animata/loading/vertical-tiles.tsx",
+          "category": "loader",
+          "tags": [
+            "vertical",
+            "tiles",
+            "loading",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata loading component: vertical tiles."
+        },
+        {
+          "id": "loading-code",
+          "path": "animata/loading/code.tsx",
+          "category": "loader",
+          "tags": [
+            "code",
+            "loading",
+            "skeleton",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata loading component: code."
+        },
+        {
+          "id": "loading-receipt",
+          "path": "animata/loading/receipt.tsx",
+          "category": "loader",
+          "tags": [
+            "receipt",
+            "loading",
+            "skeleton",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata loading component: receipt."
+        },
+        {
+          "id": "cursor-cursor-tracker",
+          "path": "animata/cursor/cursor-tracker.tsx",
+          "category": "cursor",
+          "tags": [
+            "cursor",
+            "tracker",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata cursor component: cursor tracker."
+        },
+        {
+          "id": "carousel-expandable",
+          "path": "animata/carousel/expandable.tsx",
+          "category": "media",
+          "tags": [
+            "expandable",
+            "carousel",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata carousel component: expandable."
+        },
+        {
+          "id": "carousel-image-carousel",
+          "path": "animata/carousel/image-carousel.tsx",
+          "category": "media",
+          "tags": [
+            "image",
+            "carousel",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata carousel component: image carousel."
+        },
+        {
+          "id": "overlay-modal",
+          "path": "animata/overlay/modal.tsx",
+          "category": "overlay",
+          "tags": [
+            "modal",
+            "overlay",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata overlay component: modal."
+        },
+        {
+          "id": "inputs-swipe-button",
+          "path": "animata/inputs/swipe-button.tsx",
+          "category": "button",
+          "tags": [
+            "swipe",
+            "button",
+            "inputs",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata inputs component: swipe button."
+        },
+        {
+          "id": "inputs-toggle-switch",
+          "path": "animata/inputs/toggle-switch.tsx",
+          "category": "form",
+          "tags": [
+            "toggle",
+            "switch",
+            "inputs",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata inputs component: toggle switch."
+        },
+        {
+          "id": "list-animatedtimeline",
+          "path": "animata/list/animatedtimeline.tsx",
+          "category": "list",
+          "tags": [
+            "animatedtimeline",
+            "list",
+            "timeline",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata list component: animatedtimeline."
+        },
+        {
+          "id": "list-orbiting-items",
+          "path": "animata/list/orbiting-items.tsx",
+          "category": "media",
+          "tags": [
+            "orbiting",
+            "items",
+            "list",
+            "orbit",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata list component: orbiting items."
+        },
+        {
+          "id": "list-flipping-cards",
+          "path": "animata/list/flipping-cards.tsx",
+          "category": "card",
+          "tags": [
+            "flipping",
+            "cards",
+            "list",
+            "flip",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata list component: flipping cards."
+        },
+        {
+          "id": "list-menu-animation",
+          "path": "animata/list/menu-animation.tsx",
+          "category": "navigation",
+          "tags": [
+            "menu",
+            "animation",
+            "list",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata list component: menu animation."
+        },
+        {
+          "id": "list-reveal-image",
+          "path": "animata/list/reveal-image.tsx",
+          "category": "media",
+          "tags": [
+            "reveal",
+            "image",
+            "list",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata list component: reveal image."
+        },
+        {
+          "id": "list-transition-list",
+          "path": "animata/list/transition-list.tsx",
+          "category": "list",
+          "tags": [
+            "transition",
+            "list",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata list component: transition list."
+        },
+        {
+          "id": "text-blur-out-up",
+          "path": "animata/text/blur-out-up.tsx",
+          "category": "text-effect",
+          "tags": [
+            "blur",
+            "out",
+            "up",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: blur out up."
+        },
+        {
+          "id": "text-bottom-up-letters",
+          "path": "animata/text/bottom-up-letters.tsx",
+          "category": "text-effect",
+          "tags": [
+            "bottom",
+            "up",
+            "letters",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: bottom up letters."
+        },
+        {
+          "id": "text-circular-text",
+          "path": "animata/text/circular-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "circular",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: circular text."
+        },
+        {
+          "id": "text-counter",
+          "path": "animata/text/counter.tsx",
+          "category": "text-effect",
+          "tags": [
+            "counter",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: counter."
+        },
+        {
+          "id": "text-cycle-text",
+          "path": "animata/text/cycle-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "cycle",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: cycle text."
+        },
+        {
+          "id": "text-focus-blur-resolve",
+          "path": "animata/text/focus-blur-resolve.tsx",
+          "category": "text-effect",
+          "tags": [
+            "focus",
+            "blur",
+            "resolve",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: focus blur resolve."
+        },
+        {
+          "id": "text-glitch-text",
+          "path": "animata/text/glitch-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "glitch",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: glitch text."
+        },
+        {
+          "id": "text-gibberish-text",
+          "path": "animata/text/gibberish-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "gibberish",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: gibberish text."
+        },
+        {
+          "id": "text-kinetic-center-build",
+          "path": "animata/text/kinetic-center-build.tsx",
+          "category": "text-effect",
+          "tags": [
+            "kinetic",
+            "center",
+            "build",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: kinetic center build."
+        },
+        {
+          "id": "text-mask-reveal-up",
+          "path": "animata/text/mask-reveal-up.tsx",
+          "category": "text-effect",
+          "tags": [
+            "mask",
+            "reveal",
+            "up",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: mask reveal up."
+        },
+        {
+          "id": "text-per-character-rise",
+          "path": "animata/text/per-character-rise.tsx",
+          "category": "text-effect",
+          "tags": [
+            "per",
+            "character",
+            "rise",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: per character rise."
+        },
+        {
+          "id": "text-shimmer-sweep",
+          "path": "animata/text/shimmer-sweep.tsx",
+          "category": "text-effect",
+          "tags": [
+            "shimmer",
+            "sweep",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: shimmer sweep."
+        },
+        {
+          "id": "text-split-text",
+          "path": "animata/text/split-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "split",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: split text."
+        },
+        {
+          "id": "text-staggered-letter",
+          "path": "animata/text/staggered-letter.tsx",
+          "category": "text-effect",
+          "tags": [
+            "staggered",
+            "letter",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: staggered letter."
+        },
+        {
+          "id": "text-text-flip",
+          "path": "animata/text/text-flip.tsx",
+          "category": "text-effect",
+          "tags": [
+            "text",
+            "flip",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: text flip."
+        },
+        {
+          "id": "text-ticker",
+          "path": "animata/text/ticker.tsx",
+          "category": "text-effect",
+          "tags": [
+            "ticker",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: ticker."
+        },
+        {
+          "id": "text-typing-text",
+          "path": "animata/text/typing-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "typing",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: typing text."
+        },
+        {
+          "id": "text-underline-hover-text",
+          "path": "animata/text/underline-hover-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "underline",
+            "hover",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: underline hover text."
+        },
+        {
+          "id": "text-wave-reveal",
+          "path": "animata/text/wave-reveal.tsx",
+          "category": "text-effect",
+          "tags": [
+            "wave",
+            "reveal",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: wave reveal."
+        },
+        {
+          "id": "text-swap-text",
+          "path": "animata/text/swap-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "swap",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: swap text."
+        },
+        {
+          "id": "text-roll-text",
+          "path": "animata/text/roll-text.tsx",
+          "category": "text-effect",
+          "tags": [
+            "roll",
+            "text",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata text component: roll text."
+        },
+        {
+          "id": "card-flip-card",
+          "path": "animata/card/flip-card.tsx",
+          "category": "card",
+          "tags": [
+            "flip",
+            "card",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata card component: flip card."
+        },
+        {
+          "id": "card-glowing-card",
+          "path": "animata/card/glowing-card.tsx",
+          "category": "card",
+          "tags": [
+            "glowing",
+            "card",
+            "glow",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata card component: glowing card."
+        },
+        {
+          "id": "card-blur-stack-card",
+          "path": "animata/card/blur-stack-card.tsx",
+          "category": "card",
+          "tags": [
+            "blur",
+            "stack",
+            "card",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata card component: blur stack card."
+        },
+        {
+          "id": "card-card-stack",
+          "path": "animata/card/card-stack.tsx",
+          "category": "card",
+          "tags": [
+            "card",
+            "stack",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata card component: card stack."
+        },
+        {
+          "id": "card-case-study-card",
+          "path": "animata/card/case-study-card.tsx",
+          "category": "card",
+          "tags": [
+            "case",
+            "study",
+            "card",
+            "case-study",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata card component: case study card."
+        },
+        {
+          "id": "card-staggered-card",
+          "path": "animata/card/staggered-card.tsx",
+          "category": "card",
+          "tags": [
+            "staggered",
+            "card",
+            "stagger",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata card component: staggered card."
+        },
+        {
+          "id": "button-shining-button",
+          "path": "animata/button/shining-button.tsx",
+          "category": "button",
+          "tags": [
+            "shining",
+            "button",
+            "shine",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: shining button."
+        },
+        {
+          "id": "button-ripple-button",
+          "path": "animata/button/ripple-button.tsx",
+          "category": "button",
+          "tags": [
+            "ripple",
+            "button",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: ripple button."
+        },
+        {
+          "id": "button-arrow-button",
+          "path": "animata/button/arrow-button.tsx",
+          "category": "button",
+          "tags": [
+            "arrow",
+            "button",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: arrow button."
+        },
+        {
+          "id": "button-get-started-button",
+          "path": "animata/button/get-started-button.tsx",
+          "category": "button",
+          "tags": [
+            "get",
+            "started",
+            "button",
+            "cta",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: get started button."
+        },
+        {
+          "id": "button-slide-arrow-button",
+          "path": "animata/button/slide-arrow-button.tsx",
+          "category": "button",
+          "tags": [
+            "slide",
+            "arrow",
+            "button",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: slide arrow button."
+        },
+        {
+          "id": "button-icon-ripple",
+          "path": "animata/button/icon-ripple.tsx",
+          "category": "button",
+          "tags": [
+            "icon",
+            "ripple",
+            "button",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: icon ripple."
+        },
+        {
+          "id": "button-hover-interaction",
+          "path": "animata/button/hover-interaction.tsx",
+          "category": "button",
+          "tags": [
+            "hover",
+            "interaction",
+            "button",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: hover interaction."
+        },
+        {
+          "id": "button-status-button",
+          "path": "animata/button/status-button.tsx",
+          "category": "button",
+          "tags": [
+            "status",
+            "button",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata button component: status button."
+        },
+        {
+          "id": "bento-grid-gradient",
+          "path": "animata/bento-grid/gradient.tsx",
+          "category": "card",
+          "tags": [
+            "gradient",
+            "bento-grid",
+            "bento",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata bento-grid component: gradient."
+        },
+        {
+          "id": "bento-grid-three",
+          "path": "animata/bento-grid/three.tsx",
+          "category": "card",
+          "tags": [
+            "three",
+            "bento-grid",
+            "bento",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata bento-grid component: three."
+        },
+        {
+          "id": "bento-grid-five",
+          "path": "animata/bento-grid/five.tsx",
+          "category": "card",
+          "tags": [
+            "five",
+            "bento-grid",
+            "bento",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata bento-grid component: five."
+        },
+        {
+          "id": "bento-grid-eight",
+          "path": "animata/bento-grid/eight.tsx",
+          "category": "card",
+          "tags": [
+            "eight",
+            "bento-grid",
+            "bento",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata bento-grid component: eight."
+        },
+        {
+          "id": "features-tilted-card",
+          "path": "animata/features/tilted-card.tsx",
+          "category": "card",
+          "tags": [
+            "tilted",
+            "card",
+            "features",
+            "tilt",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata features component: tilted card."
+        },
+        {
+          "id": "features-product-features",
+          "path": "animata/features/product-features.tsx",
+          "category": "section",
+          "tags": [
+            "product",
+            "features",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata features component: product features."
+        },
+        {
+          "id": "features-swap-card",
+          "path": "animata/features/swap-card.tsx",
+          "category": "card",
+          "tags": [
+            "swap",
+            "card",
+            "features",
+            "react",
+            "tailwind"
+          ],
+          "description": "Animata features component: swap card."
+        }
+      ]
+    },
+    {
+      "id": "hyperui",
+      "repo": "markmead/hyperui",
+      "site": "https://www.hyperui.dev",
+      "ref": "9c22b89476273d5ff5b7a033e3e1a2c2541c34f2",
+      "license": "MIT",
+      "licensePath": "LICENSE",
+      "framework": "html-tailwind",
+      "retrieved": "2026-12-19",
+      "note": "Plain HTML with Tailwind classes; framework neutral. A dark variant of each exists upstream (N-dark.html). Placeholder images point at a stock-photo host: replace them with local assets.",
+      "supportFiles": [],
+      "support": [],
+      "items": [
+        {
+          "id": "marketing-headers-1",
+          "path": "public/examples/marketing/headers/1.html",
+          "out": "marketing-headers-1.html",
+          "category": "navigation",
+          "tags": [
+            "marketing",
+            "headers",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing headers variant 1."
+        },
+        {
+          "id": "marketing-headers-2",
+          "path": "public/examples/marketing/headers/2.html",
+          "out": "marketing-headers-2.html",
+          "category": "navigation",
+          "tags": [
+            "marketing",
+            "headers",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing headers variant 2."
+        },
+        {
+          "id": "marketing-headers-3",
+          "path": "public/examples/marketing/headers/3.html",
+          "out": "marketing-headers-3.html",
+          "category": "navigation",
+          "tags": [
+            "marketing",
+            "headers",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing headers variant 3."
+        },
+        {
+          "id": "marketing-sections-1",
+          "path": "public/examples/marketing/sections/1.html",
+          "out": "marketing-sections-1.html",
+          "category": "section",
+          "tags": [
+            "marketing",
+            "sections",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing sections variant 1."
+        },
+        {
+          "id": "marketing-sections-2",
+          "path": "public/examples/marketing/sections/2.html",
+          "out": "marketing-sections-2.html",
+          "category": "section",
+          "tags": [
+            "marketing",
+            "sections",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing sections variant 2."
+        },
+        {
+          "id": "marketing-sections-3",
+          "path": "public/examples/marketing/sections/3.html",
+          "out": "marketing-sections-3.html",
+          "category": "section",
+          "tags": [
+            "marketing",
+            "sections",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing sections variant 3."
+        },
+        {
+          "id": "marketing-ctas-1",
+          "path": "public/examples/marketing/ctas/1.html",
+          "out": "marketing-ctas-1.html",
+          "category": "cta",
+          "tags": [
+            "marketing",
+            "ctas",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing ctas variant 1."
+        },
+        {
+          "id": "marketing-ctas-2",
+          "path": "public/examples/marketing/ctas/2.html",
+          "out": "marketing-ctas-2.html",
+          "category": "cta",
+          "tags": [
+            "marketing",
+            "ctas",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing ctas variant 2."
+        },
+        {
+          "id": "marketing-ctas-3",
+          "path": "public/examples/marketing/ctas/3.html",
+          "out": "marketing-ctas-3.html",
+          "category": "cta",
+          "tags": [
+            "marketing",
+            "ctas",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing ctas variant 3."
+        },
+        {
+          "id": "marketing-footers-1",
+          "path": "public/examples/marketing/footers/1.html",
+          "out": "marketing-footers-1.html",
+          "category": "footer",
+          "tags": [
+            "marketing",
+            "footers",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing footers variant 1."
+        },
+        {
+          "id": "marketing-footers-2",
+          "path": "public/examples/marketing/footers/2.html",
+          "out": "marketing-footers-2.html",
+          "category": "footer",
+          "tags": [
+            "marketing",
+            "footers",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing footers variant 2."
+        },
+        {
+          "id": "marketing-footers-3",
+          "path": "public/examples/marketing/footers/3.html",
+          "out": "marketing-footers-3.html",
+          "category": "footer",
+          "tags": [
+            "marketing",
+            "footers",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing footers variant 3."
+        },
+        {
+          "id": "marketing-pricing-1",
+          "path": "public/examples/marketing/pricing/1.html",
+          "out": "marketing-pricing-1.html",
+          "category": "pricing",
+          "tags": [
+            "marketing",
+            "pricing",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing pricing variant 1."
+        },
+        {
+          "id": "marketing-pricing-2",
+          "path": "public/examples/marketing/pricing/2.html",
+          "out": "marketing-pricing-2.html",
+          "category": "pricing",
+          "tags": [
+            "marketing",
+            "pricing",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing pricing variant 2."
+        },
+        {
+          "id": "marketing-pricing-3",
+          "path": "public/examples/marketing/pricing/3.html",
+          "out": "marketing-pricing-3.html",
+          "category": "pricing",
+          "tags": [
+            "marketing",
+            "pricing",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing pricing variant 3."
+        },
+        {
+          "id": "marketing-faqs-1",
+          "path": "public/examples/marketing/faqs/1.html",
+          "out": "marketing-faqs-1.html",
+          "category": "faq",
+          "tags": [
+            "marketing",
+            "faqs",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing faqs variant 1."
+        },
+        {
+          "id": "marketing-faqs-2",
+          "path": "public/examples/marketing/faqs/2.html",
+          "out": "marketing-faqs-2.html",
+          "category": "faq",
+          "tags": [
+            "marketing",
+            "faqs",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing faqs variant 2."
+        },
+        {
+          "id": "marketing-testimonials-1",
+          "path": "public/examples/marketing/testimonials/1.html",
+          "out": "marketing-testimonials-1.html",
+          "category": "testimonial",
+          "tags": [
+            "marketing",
+            "testimonials",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing testimonials variant 1."
+        },
+        {
+          "id": "marketing-testimonials-2",
+          "path": "public/examples/marketing/testimonials/2.html",
+          "out": "marketing-testimonials-2.html",
+          "category": "testimonial",
+          "tags": [
+            "marketing",
+            "testimonials",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing testimonials variant 2."
+        },
+        {
+          "id": "marketing-feature-grids-1",
+          "path": "public/examples/marketing/feature-grids/1.html",
+          "out": "marketing-feature-grids-1.html",
+          "category": "feature",
+          "tags": [
+            "marketing",
+            "feature",
+            "grids",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing feature grids variant 1."
+        },
+        {
+          "id": "marketing-feature-grids-2",
+          "path": "public/examples/marketing/feature-grids/2.html",
+          "out": "marketing-feature-grids-2.html",
+          "category": "feature",
+          "tags": [
+            "marketing",
+            "feature",
+            "grids",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing feature grids variant 2."
+        },
+        {
+          "id": "marketing-feature-grids-3",
+          "path": "public/examples/marketing/feature-grids/3.html",
+          "out": "marketing-feature-grids-3.html",
+          "category": "feature",
+          "tags": [
+            "marketing",
+            "feature",
+            "grids",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing feature grids variant 3."
+        },
+        {
+          "id": "marketing-logo-clouds-1",
+          "path": "public/examples/marketing/logo-clouds/1.html",
+          "out": "marketing-logo-clouds-1.html",
+          "category": "social-proof",
+          "tags": [
+            "marketing",
+            "logo",
+            "clouds",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing logo clouds variant 1."
+        },
+        {
+          "id": "marketing-logo-clouds-2",
+          "path": "public/examples/marketing/logo-clouds/2.html",
+          "out": "marketing-logo-clouds-2.html",
+          "category": "social-proof",
+          "tags": [
+            "marketing",
+            "logo",
+            "clouds",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing logo clouds variant 2."
+        },
+        {
+          "id": "marketing-contact-forms-1",
+          "path": "public/examples/marketing/contact-forms/1.html",
+          "out": "marketing-contact-forms-1.html",
+          "category": "form",
+          "tags": [
+            "marketing",
+            "contact",
+            "forms",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing contact forms variant 1."
+        },
+        {
+          "id": "marketing-contact-forms-2",
+          "path": "public/examples/marketing/contact-forms/2.html",
+          "out": "marketing-contact-forms-2.html",
+          "category": "form",
+          "tags": [
+            "marketing",
+            "contact",
+            "forms",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing contact forms variant 2."
+        },
+        {
+          "id": "marketing-newsletter-signup-1",
+          "path": "public/examples/marketing/newsletter-signup/1.html",
+          "out": "marketing-newsletter-signup-1.html",
+          "category": "form",
+          "tags": [
+            "marketing",
+            "newsletter",
+            "signup",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing newsletter signup variant 1."
+        },
+        {
+          "id": "marketing-newsletter-signup-2",
+          "path": "public/examples/marketing/newsletter-signup/2.html",
+          "out": "marketing-newsletter-signup-2.html",
+          "category": "form",
+          "tags": [
+            "marketing",
+            "newsletter",
+            "signup",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing newsletter signup variant 2."
+        },
+        {
+          "id": "marketing-team-sections-1",
+          "path": "public/examples/marketing/team-sections/1.html",
+          "out": "marketing-team-sections-1.html",
+          "category": "section",
+          "tags": [
+            "marketing",
+            "team",
+            "sections",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing team sections variant 1."
+        },
+        {
+          "id": "marketing-team-sections-2",
+          "path": "public/examples/marketing/team-sections/2.html",
+          "out": "marketing-team-sections-2.html",
+          "category": "section",
+          "tags": [
+            "marketing",
+            "team",
+            "sections",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing team sections variant 2."
+        },
+        {
+          "id": "marketing-banners-1",
+          "path": "public/examples/marketing/banners/1.html",
+          "out": "marketing-banners-1.html",
+          "category": "banner",
+          "tags": [
+            "marketing",
+            "banners",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing banners variant 1."
+        },
+        {
+          "id": "marketing-banners-2",
+          "path": "public/examples/marketing/banners/2.html",
+          "out": "marketing-banners-2.html",
+          "category": "banner",
+          "tags": [
+            "marketing",
+            "banners",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing banners variant 2."
+        },
+        {
+          "id": "marketing-announcements-1",
+          "path": "public/examples/marketing/announcements/1.html",
+          "out": "marketing-announcements-1.html",
+          "category": "banner",
+          "tags": [
+            "marketing",
+            "announcements",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing announcements variant 1."
+        },
+        {
+          "id": "marketing-announcements-2",
+          "path": "public/examples/marketing/announcements/2.html",
+          "out": "marketing-announcements-2.html",
+          "category": "banner",
+          "tags": [
+            "marketing",
+            "announcements",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing announcements variant 2."
+        },
+        {
+          "id": "marketing-product-cards-1",
+          "path": "public/examples/marketing/product-cards/1.html",
+          "out": "marketing-product-cards-1.html",
+          "category": "card",
+          "tags": [
+            "marketing",
+            "product",
+            "cards",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing product cards variant 1."
+        },
+        {
+          "id": "marketing-product-cards-2",
+          "path": "public/examples/marketing/product-cards/2.html",
+          "out": "marketing-product-cards-2.html",
+          "category": "card",
+          "tags": [
+            "marketing",
+            "product",
+            "cards",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing product cards variant 2."
+        },
+        {
+          "id": "marketing-product-cards-3",
+          "path": "public/examples/marketing/product-cards/3.html",
+          "out": "marketing-product-cards-3.html",
+          "category": "card",
+          "tags": [
+            "marketing",
+            "product",
+            "cards",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing product cards variant 3."
+        },
+        {
+          "id": "marketing-carts-1",
+          "path": "public/examples/marketing/carts/1.html",
+          "out": "marketing-carts-1.html",
+          "category": "commerce",
+          "tags": [
+            "marketing",
+            "carts",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing carts variant 1."
+        },
+        {
+          "id": "marketing-carts-2",
+          "path": "public/examples/marketing/carts/2.html",
+          "out": "marketing-carts-2.html",
+          "category": "commerce",
+          "tags": [
+            "marketing",
+            "carts",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing carts variant 2."
+        },
+        {
+          "id": "marketing-buttons-1",
+          "path": "public/examples/marketing/buttons/1.html",
+          "out": "marketing-buttons-1.html",
+          "category": "button",
+          "tags": [
+            "marketing",
+            "buttons",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing buttons variant 1."
+        },
+        {
+          "id": "marketing-buttons-2",
+          "path": "public/examples/marketing/buttons/2.html",
+          "out": "marketing-buttons-2.html",
+          "category": "button",
+          "tags": [
+            "marketing",
+            "buttons",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing buttons variant 2."
+        },
+        {
+          "id": "marketing-blog-cards-1",
+          "path": "public/examples/marketing/blog-cards/1.html",
+          "out": "marketing-blog-cards-1.html",
+          "category": "card",
+          "tags": [
+            "marketing",
+            "blog",
+            "cards",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing blog cards variant 1."
+        },
+        {
+          "id": "marketing-blog-cards-2",
+          "path": "public/examples/marketing/blog-cards/2.html",
+          "out": "marketing-blog-cards-2.html",
+          "category": "card",
+          "tags": [
+            "marketing",
+            "blog",
+            "cards",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing blog cards variant 2."
+        },
+        {
+          "id": "marketing-stats-1",
+          "path": "public/examples/marketing/stats/1.html",
+          "out": "marketing-stats-1.html",
+          "category": "data-display",
+          "tags": [
+            "marketing",
+            "stats",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI marketing stats variant 1."
+        },
+        {
+          "id": "application-stats-1",
+          "path": "public/examples/application/stats/1.html",
+          "out": "application-stats-1.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "stats",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application stats variant 1."
+        },
+        {
+          "id": "application-stats-2",
+          "path": "public/examples/application/stats/2.html",
+          "out": "application-stats-2.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "stats",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application stats variant 2."
+        },
+        {
+          "id": "application-stats-3",
+          "path": "public/examples/application/stats/3.html",
+          "out": "application-stats-3.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "stats",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application stats variant 3."
+        },
+        {
+          "id": "application-tables-1",
+          "path": "public/examples/application/tables/1.html",
+          "out": "application-tables-1.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "tables",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application tables variant 1."
+        },
+        {
+          "id": "application-tables-2",
+          "path": "public/examples/application/tables/2.html",
+          "out": "application-tables-2.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "tables",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application tables variant 2."
+        },
+        {
+          "id": "application-modals-1",
+          "path": "public/examples/application/modals/1.html",
+          "out": "application-modals-1.html",
+          "category": "overlay",
+          "tags": [
+            "application",
+            "modals",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application modals variant 1."
+        },
+        {
+          "id": "application-modals-2",
+          "path": "public/examples/application/modals/2.html",
+          "out": "application-modals-2.html",
+          "category": "overlay",
+          "tags": [
+            "application",
+            "modals",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application modals variant 2."
+        },
+        {
+          "id": "application-tabs-1",
+          "path": "public/examples/application/tabs/1.html",
+          "out": "application-tabs-1.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "tabs",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application tabs variant 1."
+        },
+        {
+          "id": "application-tabs-2",
+          "path": "public/examples/application/tabs/2.html",
+          "out": "application-tabs-2.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "tabs",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application tabs variant 2."
+        },
+        {
+          "id": "application-toasts-1",
+          "path": "public/examples/application/toasts/1.html",
+          "out": "application-toasts-1.html",
+          "category": "feedback",
+          "tags": [
+            "application",
+            "toasts",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application toasts variant 1."
+        },
+        {
+          "id": "application-toasts-2",
+          "path": "public/examples/application/toasts/2.html",
+          "out": "application-toasts-2.html",
+          "category": "feedback",
+          "tags": [
+            "application",
+            "toasts",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application toasts variant 2."
+        },
+        {
+          "id": "application-empty-states-1",
+          "path": "public/examples/application/empty-states/1.html",
+          "out": "application-empty-states-1.html",
+          "category": "feedback",
+          "tags": [
+            "application",
+            "empty",
+            "states",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application empty states variant 1."
+        },
+        {
+          "id": "application-empty-states-2",
+          "path": "public/examples/application/empty-states/2.html",
+          "out": "application-empty-states-2.html",
+          "category": "feedback",
+          "tags": [
+            "application",
+            "empty",
+            "states",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application empty states variant 2."
+        },
+        {
+          "id": "application-vertical-menu-1",
+          "path": "public/examples/application/vertical-menu/1.html",
+          "out": "application-vertical-menu-1.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "vertical",
+            "menu",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application vertical menu variant 1."
+        },
+        {
+          "id": "application-vertical-menu-2",
+          "path": "public/examples/application/vertical-menu/2.html",
+          "out": "application-vertical-menu-2.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "vertical",
+            "menu",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application vertical menu variant 2."
+        },
+        {
+          "id": "application-vertical-menu-3",
+          "path": "public/examples/application/vertical-menu/3.html",
+          "out": "application-vertical-menu-3.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "vertical",
+            "menu",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application vertical menu variant 3."
+        },
+        {
+          "id": "application-accordions-1",
+          "path": "public/examples/application/accordions/1.html",
+          "out": "application-accordions-1.html",
+          "category": "disclosure",
+          "tags": [
+            "application",
+            "accordions",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application accordions variant 1."
+        },
+        {
+          "id": "application-accordions-2",
+          "path": "public/examples/application/accordions/2.html",
+          "out": "application-accordions-2.html",
+          "category": "disclosure",
+          "tags": [
+            "application",
+            "accordions",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application accordions variant 2."
+        },
+        {
+          "id": "application-steps-1",
+          "path": "public/examples/application/steps/1.html",
+          "out": "application-steps-1.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "steps",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application steps variant 1."
+        },
+        {
+          "id": "application-steps-2",
+          "path": "public/examples/application/steps/2.html",
+          "out": "application-steps-2.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "steps",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application steps variant 2."
+        },
+        {
+          "id": "application-pagination-1",
+          "path": "public/examples/application/pagination/1.html",
+          "out": "application-pagination-1.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "pagination",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application pagination variant 1."
+        },
+        {
+          "id": "application-pagination-2",
+          "path": "public/examples/application/pagination/2.html",
+          "out": "application-pagination-2.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "pagination",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application pagination variant 2."
+        },
+        {
+          "id": "application-form-layouts-1",
+          "path": "public/examples/application/form-layouts/1.html",
+          "out": "application-form-layouts-1.html",
+          "category": "form",
+          "tags": [
+            "application",
+            "form",
+            "layouts",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application form layouts variant 1."
+        },
+        {
+          "id": "application-form-layouts-2",
+          "path": "public/examples/application/form-layouts/2.html",
+          "out": "application-form-layouts-2.html",
+          "category": "form",
+          "tags": [
+            "application",
+            "form",
+            "layouts",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application form layouts variant 2."
+        },
+        {
+          "id": "application-loaders-1",
+          "path": "public/examples/application/loaders/1.html",
+          "out": "application-loaders-1.html",
+          "category": "loader",
+          "tags": [
+            "application",
+            "loaders",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application loaders variant 1."
+        },
+        {
+          "id": "application-loaders-2",
+          "path": "public/examples/application/loaders/2.html",
+          "out": "application-loaders-2.html",
+          "category": "loader",
+          "tags": [
+            "application",
+            "loaders",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application loaders variant 2."
+        },
+        {
+          "id": "application-loaders-3",
+          "path": "public/examples/application/loaders/3.html",
+          "out": "application-loaders-3.html",
+          "category": "loader",
+          "tags": [
+            "application",
+            "loaders",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application loaders variant 3."
+        },
+        {
+          "id": "application-badges-1",
+          "path": "public/examples/application/badges/1.html",
+          "out": "application-badges-1.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "badges",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application badges variant 1."
+        },
+        {
+          "id": "application-badges-2",
+          "path": "public/examples/application/badges/2.html",
+          "out": "application-badges-2.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "badges",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application badges variant 2."
+        },
+        {
+          "id": "application-toggles-1",
+          "path": "public/examples/application/toggles/1.html",
+          "out": "application-toggles-1.html",
+          "category": "form",
+          "tags": [
+            "application",
+            "toggles",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application toggles variant 1."
+        },
+        {
+          "id": "application-toggles-2",
+          "path": "public/examples/application/toggles/2.html",
+          "out": "application-toggles-2.html",
+          "category": "form",
+          "tags": [
+            "application",
+            "toggles",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application toggles variant 2."
+        },
+        {
+          "id": "application-progress-bars-1",
+          "path": "public/examples/application/progress-bars/1.html",
+          "out": "application-progress-bars-1.html",
+          "category": "feedback",
+          "tags": [
+            "application",
+            "progress",
+            "bars",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application progress bars variant 1."
+        },
+        {
+          "id": "application-progress-bars-2",
+          "path": "public/examples/application/progress-bars/2.html",
+          "out": "application-progress-bars-2.html",
+          "category": "feedback",
+          "tags": [
+            "application",
+            "progress",
+            "bars",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application progress bars variant 2."
+        },
+        {
+          "id": "application-timelines-1",
+          "path": "public/examples/application/timelines/1.html",
+          "out": "application-timelines-1.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "timelines",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application timelines variant 1."
+        },
+        {
+          "id": "application-timelines-2",
+          "path": "public/examples/application/timelines/2.html",
+          "out": "application-timelines-2.html",
+          "category": "data-display",
+          "tags": [
+            "application",
+            "timelines",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application timelines variant 2."
+        },
+        {
+          "id": "application-breadcrumbs-1",
+          "path": "public/examples/application/breadcrumbs/1.html",
+          "out": "application-breadcrumbs-1.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "breadcrumbs",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application breadcrumbs variant 1."
+        },
+        {
+          "id": "application-breadcrumbs-2",
+          "path": "public/examples/application/breadcrumbs/2.html",
+          "out": "application-breadcrumbs-2.html",
+          "category": "navigation",
+          "tags": [
+            "application",
+            "breadcrumbs",
+            "html",
+            "tailwind"
+          ],
+          "description": "HyperUI application breadcrumbs variant 2."
+        }
+      ]
+    }
+  ],
+  "reference": [
+    {
+      "id": "react-bits",
+      "url": "https://github.com/DavidHDev/react-bits",
+      "license": "MIT + Commons Clause",
+      "why": "Commons Clause limits selling or redistributing the source; not vendored. Use it from the site per its terms, inside a project, never repackaged."
+    },
+    {
+      "id": "aceternity-ui",
+      "url": "https://ui.aceternity.com",
+      "license": "unverified for free components",
+      "why": "The licence page covers marketplace items; terms for the free copy-paste components were not verified. Check ui.aceternity.com/licence before copying."
+    },
+    {
+      "id": "codrops-demos",
+      "url": "https://tympanus.net/codrops/demos",
+      "license": "MIT unless stated; per demo",
+      "why": "Each demo carries its own licence and may bundle third-party fonts or images; check the demo you want."
+    },
+    {
+      "id": "21st-dev",
+      "url": "https://21st.dev",
+      "license": "set by each author",
+      "why": "Community components, licence chosen per component; check the component page."
+    },
+    {
+      "id": "animista",
+      "url": "https://animista.net",
+      "license": "not verified",
+      "why": "CSS animation generator; terms not verified here."
+    },
+    {
+      "id": "hover-css",
+      "url": "https://github.com/IanLunn/Hover",
+      "license": "custom (NOASSERTION)",
+      "why": "Licence is not a standard SPDX identifier; read it before use."
+    }
+  ],
+  "libraries": [
+    {
+      "id": "shadcn-ui",
+      "url": "https://github.com/shadcn-ui/ui",
+      "license": "MIT",
+      "install": "npx shadcn@latest add <component>",
+      "why": "Base component registry; install on demand rather than vendoring."
+    },
+    {
+      "id": "motion",
+      "url": "https://github.com/motiondivision/motion",
+      "license": "MIT",
+      "install": "npm install motion",
+      "why": "Animation library used by most React motion components."
+    },
+    {
+      "id": "lenis",
+      "url": "https://github.com/darkroomengineering/lenis",
+      "license": "MIT",
+      "install": "npm install lenis",
+      "why": "Smooth scroll."
+    },
+    {
+      "id": "auto-animate",
+      "url": "https://github.com/formkit/auto-animate",
+      "license": "MIT",
+      "install": "npm install @formkit/auto-animate",
+      "why": "One-line list and layout transitions."
+    },
+    {
+      "id": "gsap",
+      "url": "https://gsap.com",
+      "license": "GSAP Standard License (free to use, not open source)",
+      "install": "npm install gsap",
+      "why": "Timeline and scroll animation; read its licence before commercial use."
+    },
+    {
+      "id": "sonner",
+      "url": "https://github.com/emilkowalski/sonner",
+      "license": "MIT",
+      "install": "npm install sonner",
+      "why": "Toast notifications."
+    },
+    {
+      "id": "vaul",
+      "url": "https://github.com/emilkowalski/vaul",
+      "license": "MIT",
+      "install": "npm install vaul",
+      "why": "Drawer component."
+    },
+    {
+      "id": "open-props",
+      "url": "https://github.com/argyleink/open-props",
+      "license": "MIT",
+      "install": "npm install open-props",
+      "why": "CSS custom property tokens and animations."
+    }
+  ]
+}

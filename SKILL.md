@@ -34,6 +34,10 @@ This file is the orchestrator. It decides what kind of task this is, which speci
 8. **Ask only material questions.** Ask only when the answer changes architecture, business logic, safety or the design direction. For anything else, make a reasonable assumption, write it down, and continue.
 9. **Build production-minded by default.** Every site or app build sets a risk tier at Stage 2 and builds in the baseline for that tier from the first commit: secrets server-side, authorisation per record, validated and bounded input, security headers, observability, a privacy notice that matches reality, and where data exists a tested backup and rollback. Security probing and load tests touch only authorised targets. Readiness is claimed only with evidence for each checklist row ([production-readiness](references/production-readiness.md)).
 
+10. **Learn from every build.** Stage 1 recalls what the skill has learned (`node scripts/learn.mjs recall`): the user's standing preferences and promoted rules apply without asking again. Stage 10 logs every real defect and Stage 11 logs the build, reads the design of the finished site and promotes it to a template. Memory is local, redacted, and never overrides an explicit instruction in the current request ([learning-loop](references/learning-loop.md), [design-reading-and-templates](references/design-reading-and-templates.md)).
+11. **Study references as evidence, not as source.** Reverse engineering and competitor research use public pages only, honour robots.txt, keep an evidence ledger (observed, derived, inferred, unknown) and produce a clean-room spec; nothing is copied from the target ([reverse-engineering](references/reverse-engineering.md)). Outside skills and agent repositories are scanned as data and rebuilt in-house with credit ([skill-internalization](references/skill-internalization.md)).
+12. **Work as a company when the work is parallel.** Non-trivial builds are planned with `node scripts/agents.mjs plan`: one specialist per kind of work, waves with file ownership, an orchestrator that merges honest reports ([agent-orchestration](references/agent-orchestration.md)). Specialists never deploy, publish or spend.
+
 ## 2. Precedence when guidance conflicts
 
 Apply the highest rule that is relevant:
@@ -57,7 +61,7 @@ Every stage has an exit check. Do not skip stages. Scale the depth of each to th
 
 | # | Stage | What to do | Exit check |
 |---|---|---|---|
-| 1 | **Discover** | Run the router and the environment audit (§4). Inspect the project (rule 1). Probe in-session tools (§4). | You can name the task type, the stack, the run command and the verified capabilities. |
+| 1 | **Discover** | Run the router and the environment audit (§4). Inspect the project (rule 1). Probe in-session tools (§4). Recall the learned lessons (`node scripts/learn.mjs recall --task "<request>"`) and search the component library (`node scripts/template-library.mjs search --learned <words>`). | You can name the task type, the stack, the run command and the verified capabilities; recalled rules and preferences are written at the top of the plan. |
 | 2 | **Understand** | Read [product-discovery](references/product-discovery.md). Establish purpose, audience, critical journeys, conversion or task events, content, data, constraints. For larger work, fill [design-brief](templates/design-brief.md). Set the risk tier T0-T3 ([production-readiness](references/production-readiness.md)). | Assumptions are listed, material questions are asked, the risk tier is recorded. |
 | 3 | **Plan** | Plan architecture, information architecture, visual direction, tokens, components, interactions, assets, motion, 3D, responsiveness, accessibility, performance and tests. Split mandatory work from optional enhancements. Record major choices as a [design decision record](templates/design-decision-record.md). Plan the production baseline for the tier: endpoints, data, secrets, third parties, backups, alerts. | The plan names the modules being used and the acceptance criteria. |
 | 4 | **Design** | Set the direction ([design-intelligence](references/design-intelligence.md)), then tokens ([design-tokens](references/design-tokens.md), optional [preset](presets/README.md)), typography and layout, visual system. For complex products, build the most important journey first, using real content structure. | Tokens exist. One representative screen or journey works end to end. |
@@ -66,8 +70,8 @@ Every stage has an exit check. Do not skip stages. Scale the depth of each to th
 | 7 | **Motion and 3D** | Add only after content and function work ([motion-engineering](references/motion-engineering.md), [three-dimensional-web](references/three-dimensional-web.md)). Reduced-motion paths and fallbacks are required. | Fallbacks verified; reduced motion verified. |
 | 8 | **Run** | Start the real app with the project's own command. Check that routes render and assets load. | The app starts with no blocking errors. |
 | 9 | **Inspect visually** | Capture screenshots across the viewport matrix and check states ([visual-testing](references/visual-testing.md), [visual-critique](references/visual-critique.md)). With no browser tool, label visual checks NOT TESTED. | Findings are logged with severity. |
-| 10 | **Validate and repair** | Run the quality gates ([quality-gates](references/quality-gates.md)). Fix real failures at the root and re-run. Never lower a threshold to pass. Run `scripts/baseline-check.mjs` and the tier's security, API, data and load checks. | No unresolved critical findings in scope. |
-| 11 | **Deliver** | Write the quality report (validate it with `scripts/quality-report.mjs`) and the final report (§9), plus the readiness report for the tier. | The report contains only verified claims. |
+| 10 | **Validate and repair** | Run the quality gates ([quality-gates](references/quality-gates.md)). Fix real failures at the root and re-run. Never lower a threshold to pass. Run `scripts/baseline-check.mjs` and the tier's security, API, data and load checks. Log each real defect with `node scripts/learn.mjs ingest <report>` or `log-mistake`. | No unresolved critical findings in scope; defects are logged. |
+| 11 | **Deliver** | Write the quality report (validate it with `scripts/quality-report.mjs`) and the final report (§9), plus the readiness report for the tier. Read the design of the built site (`node scripts/design-read.mjs --project . --browser --out reports --save --name <site>`), promote it to a template (`node scripts/template-library.mjs promote`), and log the build (`learn.mjs log-build`, `promote-rules`). | The report contains only verified claims, and the design read, template and build record exist (or their absence is stated). |
 
 ## 4. Discover: routing, environment and capabilities
 
@@ -108,6 +112,7 @@ Then read [capability-registry](references/capability-registry.md) for the statu
 | `asset-production` | generate images, video, audio, 3D models, icons, textures | [asset-production](workflows/asset-production.md) | asset-generation, image-pipelines, video-pipelines, audio-pipelines, security-and-privacy |
 | `mobile-responsive` | mobile-first UI, PWA, tablet layouts | [new-product](workflows/new-product.md) | responsive-design, interaction-design, accessibility, performance, typography-and-layout, production-readiness |
 | `visual-qa` | audit, review, critique, accessibility or Lighthouse audit, visual regression | [visual-regression](workflows/visual-regression.md) | visual-critique, visual-testing, accessibility, performance |
+| `reverse-engineering` | reverse engineer, rebuild or replicate a page, how does X do this, clone a behaviour, competitor research, benchmark, teardown | [reverse-engineer-and-build](workflows/reverse-engineer-and-build.md), [competitor-research](workflows/competitor-research.md) | reverse-engineering, design-reading-and-templates, positioning-and-research, agent-orchestration, design-intelligence, visual-testing, security-and-privacy, craft-library, production-readiness |
 | `new-product` (fallback) | any other product or site build | [new-product](workflows/new-product.md) | product-discovery, design-intelligence, frontend-architecture, design-tokens, interaction-design, responsive-design, accessibility, performance, test-driven-development, craft-library, production-readiness |
 
 Combined requests are normal. For example, a "3D landing page" is `landing-page` plus `immersive-3d`: follow the primary workflow and add the secondary modules. A route becomes secondary when it scores at least half the primary's score, or at least 2. Read a secondary workflow for its approvals and checks only; do not run its build steps unless the scope needs them. The router also adds modules for keywords (motion, video, audio, charts, forms or auth, SEO, dark mode, accessibility, performance, reference sites, and the craft topics: copy and voice, conversion, measurement, launch, positioning, outbound channels, architecture, tests, bug diagnosis, specs, prototypes, domain language, guardrails, delivery, agent documents, terse chat, handoff, and the production topics: security, APIs, databases, backend speed, scaling, CI and deployment, monitoring, load and QA testing, privacy and compliance).
@@ -245,10 +250,20 @@ Never inflate this report.
 | [load-and-qa-testing](references/load-and-qa-testing.md) | Test strategy by tier, checks on AI-written tests, compatibility, load-test design, capacity arithmetic, failure injection. |
 | [privacy-and-compliance](references/privacy-and-compliance.md) | Data inventory, consent, cookies, rights requests, retention, processors, children, breach readiness (DPDP, GDPR). |
 | [quality-gates](references/quality-gates.md) | Gates A–H, severities, report format. |
+| [reverse-engineering](references/reverse-engineering.md) | Clean-room study of public sites for rebuilds and competitor research: authorization, evidence classes, ledger, observation passes, build spec, verification against declared claims. |
+| [skill-internalization](references/skill-internalization.md) | Absorbing outside skills and agent repositories as data: licence gate, risk scan, overlap decision, in-house rewrite, provenance, wiring. |
+| [learning-loop](references/learning-loop.md) | The memory store: recall, mistakes, preferences, promotion to rules, build records, privacy. |
+| [design-reading-and-templates](references/design-reading-and-templates.md) | Design read of every site, the vetted free component library, learned templates, promotion of finished sites. |
+| [agent-orchestration](references/agent-orchestration.md) | The 26-agent roster, waves, file ownership, briefs, handoffs, install. |
+| [tooling-and-plugins](references/tooling-and-plugins.md) | Shipped scripts, optional tools, install and approval rules, status vocabulary. |
 
 ## Workflow index (`workflows/`)
 
-[new-product](workflows/new-product.md) · [existing-project](workflows/existing-project.md) · [landing-page](workflows/landing-page.md) · [dashboard](workflows/dashboard.md) · [ecommerce](workflows/ecommerce.md) · [cinematic-3d](workflows/cinematic-3d.md) · [design-system](workflows/design-system.md) · [asset-production](workflows/asset-production.md) · [demo-video](workflows/demo-video.md) · [visual-regression](workflows/visual-regression.md)
+[new-product](workflows/new-product.md) · [existing-project](workflows/existing-project.md) · [landing-page](workflows/landing-page.md) · [dashboard](workflows/dashboard.md) · [ecommerce](workflows/ecommerce.md) · [cinematic-3d](workflows/cinematic-3d.md) · [design-system](workflows/design-system.md) · [asset-production](workflows/asset-production.md) · [demo-video](workflows/demo-video.md) · [visual-regression](workflows/visual-regression.md) · [reverse-engineer-and-build](workflows/reverse-engineer-and-build.md) · [competitor-research](workflows/competitor-research.md)
+
+## Agents (`agents/`, planned with `scripts/agents.mjs`)
+
+Twenty-six specialists in Claude Code subagent format, grouped in waves (plan, discover, foundation, build, verify, learn) with file ownership in `routing/agent-map.json`: project-orchestrator, learning-curator, reverse-engineer, competitor-analyst, skill-intake-analyst, template-librarian, design-director, token-engineer, copywriter, seo-specialist, conversion-analyst, asset-producer, component-builder, motion-engineer, three-d-engineer, video-producer, backend-api-engineer, database-engineer, integrator, security-reviewer, accessibility-auditor, performance-auditor, visual-qa-tester, devops-release-engineer, quality-gatekeeper, design-reader. Install into a project with `node scripts/agents.mjs install --apply`; installing into the user's own configuration (`--user`) needs their approval. See [agent-orchestration](references/agent-orchestration.md).
 
 ## Scripts (`scripts/`, documented in [scripts/README.md](scripts/README.md))
 
@@ -262,7 +277,13 @@ Never inflate this report.
 | `quality-report.mjs` | Validate a quality report and enforce evidence rules. |
 | `video-check.mjs` | Check a film plan, a HyperFrames project and a rendered file: runtime floor (60 s), contiguous scenes, scene mounts and ids, forbidden patterns, duration read from the MP4 header. |
 | `baseline-check.mjs` | Read-only heuristic scan for production defects: secrets, public env names, service-role keys, dangerous sinks, CORS, headers, lockfile, source maps, row-level security, missing rate limits, validation and authentication, health endpoints, CI and Docker hygiene, and a built-output mode. A pass is not a security audit. |
-| `validate-skill.mjs` | Validate this skill package (Gate A). |
+| `validate-skill.mjs` | Validate this skill package (Gate A), including the agent roster and the component library. |
+| `design-read.mjs` | Read the design of a project, an HTML file or a public URL (robots.txt honoured): palette, type, spacing, motion, sections, components; optional Chromium pass; compare two reads. |
+| `template-library.mjs` | Search, inspect, copy, verify and refresh the vetted free component library; promote a finished site into learned templates. |
+| `learn.mjs` | Recall, log mistakes and preferences, ingest check reports, promote rules, stats, forget. |
+| `agents.mjs` | List the roster, plan waves with file ownership, install agents, check consistency. |
+| `skill-intake.mjs` | Scan another skill or agent repository as data: licence, risk, overlap, verdict. |
+| `re-ledger.mjs` | Evidence ledger for reverse engineering and competitor research, with a check that fails on unsupported claims. |
 | `image-to-3d/` | Optional Python toolkit (not Node): Gemini images and video for people with Gemini access, then reference image to GLB through a Hugging Face Space and headless Blender cleanup. Opt-in; see [image-to-3d-pipeline](references/image-to-3d-pipeline.md). |
 
 The complete instruction set in one document is [MASTER_INSTRUCTIONS.md](MASTER_INSTRUCTIONS.md). Installation, maintenance and limitations are in [README.md](README.md).

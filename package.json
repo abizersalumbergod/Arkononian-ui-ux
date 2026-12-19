@@ -1,7 +1,7 @@
 {
   "name": "arkononion-ui-ux",
-  "version": "0.3.1",
-  "description": "Agent skill to plan, build, redesign or audit web interfaces: routing, design tokens, asset pipelines and honest quality gates (WCAG 2.2 AA, Core Web Vitals, responsive, assets).",
+  "version": "0.4.0",
+  "description": "Agent skill to plan, build, redesign or audit web interfaces: routing, design tokens, asset pipelines, a learning loop, evidence-based reverse engineering, a vetted component library, a roster of specialist agents and honest quality gates (WCAG 2.2 AA, Core Web Vitals, responsive, assets).",
   "keywords": [
     "agent-skill",
     "claude-code",
@@ -39,6 +39,7 @@
     "LICENSES_AND_PROVENANCE.md",
     "references/",
     "workflows/",
+    "agents/",
     "templates/",
     "presets/",
     "routing/",
@@ -53,7 +54,13 @@
     "arkononion-asset-validation": "scripts/asset-validation.mjs",
     "arkononion-quality-report": "scripts/quality-report.mjs",
     "arkononion-video-check": "scripts/video-check.mjs",
-    "arkononion-baseline-check": "scripts/baseline-check.mjs"
+    "arkononion-baseline-check": "scripts/baseline-check.mjs",
+    "arkononion-design-read": "scripts/design-read.mjs",
+    "arkononion-templates": "scripts/template-library.mjs",
+    "arkononion-learn": "scripts/learn.mjs",
+    "arkononion-agents": "scripts/agents.mjs",
+    "arkononion-skill-intake": "scripts/skill-intake.mjs",
+    "arkononion-re-ledger": "scripts/re-ledger.mjs"
   },
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",

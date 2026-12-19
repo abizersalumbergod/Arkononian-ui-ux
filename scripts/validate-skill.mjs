@@ -52,13 +52,23 @@ export const PACKAGE_FILES = Object.freeze({
     'production-readiness.md', 'security-hardening.md', 'api-protection.md', 'database-integrity.md', 'backend-performance.md',
     'scalability-and-reliability.md', 'devsecops-and-deployment.md', 'observability-and-alerting.md', 'load-and-qa-testing.md',
     'privacy-and-compliance.md',
+    'reverse-engineering.md', 'skill-internalization.md', 'learning-loop.md', 'design-reading-and-templates.md',
+    'agent-orchestration.md', 'tooling-and-plugins.md',
   ],
   workflows: [
     'new-product.md', 'existing-project.md', 'landing-page.md', 'dashboard.md', 'ecommerce.md',
     'cinematic-3d.md', 'design-system.md', 'asset-production.md', 'demo-video.md', 'visual-regression.md',
+    'reverse-engineer-and-build.md', 'competitor-research.md',
+  ],
+  agents: [
+    'project-orchestrator.md', 'learning-curator.md', 'reverse-engineer.md', 'competitor-analyst.md', 'skill-intake-analyst.md',
+    'template-librarian.md', 'design-director.md', 'token-engineer.md', 'copywriter.md', 'seo-specialist.md', 'conversion-analyst.md',
+    'asset-producer.md', 'component-builder.md', 'motion-engineer.md', 'three-d-engineer.md', 'video-producer.md',
+    'backend-api-engineer.md', 'database-engineer.md', 'integrator.md', 'security-reviewer.md', 'accessibility-auditor.md',
+    'performance-auditor.md', 'visual-qa-tester.md', 'devops-release-engineer.md', 'quality-gatekeeper.md', 'design-reader.md',
   ],
   presets: ['README.md', 'cinematic-noir.json', 'monochrome-editorial.json', 'precision-saas.json', 'warm-commerce.json'],
-  routing: ['routes.json'],
+  routing: ['routes.json', 'agent-map.json'],
   schemas: [
     'capability-registry.schema.json', 'asset-manifest.schema.json', 'quality-report.schema.json',
     'routes.schema.json', 'preset.schema.json', 'video-spec.schema.json',
@@ -66,10 +76,12 @@ export const PACKAGE_FILES = Object.freeze({
   scripts: [
     'README.md', 'lib/schema.mjs', 'lib/fsutil.mjs', 'environment-audit.mjs', 'route.mjs', 'validate-skill.mjs',
     'asset-validation.mjs', 'quality-report.mjs', 'build-tokens.mjs', 'visual-check.mjs', 'video-check.mjs', 'baseline-check.mjs',
+    'lib/vet.mjs', 'lib/memory-store.mjs', 'lib/design-analyze.mjs', 'lib/promote.mjs', 'design-read.mjs', 'learn.mjs',
+    'template-library.mjs', 'agents.mjs', 'skill-intake.mjs', 're-ledger.mjs',
     'image-to-3d/README.md', 'image-to-3d/image_to_glb.py', 'image-to-3d/generate_3d.py', 'image-to-3d/process_mesh.py',
     'image-to-3d/requirements.txt', 'image-to-3d/gemini_media.py', 'image-to-3d/.env.example',
   ],
-  templates: ['design-brief.md', 'design-decision-record.md', 'asset-manifest.json', 'quality-report.json', 'acceptance-checklist.md', 'video-spec.json', 'production-readiness-report.md'],
+  templates: ['design-brief.md', 'design-decision-record.md', 'asset-manifest.json', 'quality-report.json', 'acceptance-checklist.md', 'video-spec.json', 'production-readiness-report.md', 'library/index.json', 'library/sources.json'],
   evals: ['scenarios.json', 'README.md'],
 });
 
@@ -107,7 +119,7 @@ export const SCHEMA_TARGETS = Object.freeze([
 export const SCAN_EXCLUDES = Object.freeze(['node_modules', '.git', 'tests/fixtures']);
 
 const PACKAGE_DIRS = new Set([
-  'references', 'workflows', 'presets', 'routing', 'schemas', 'scripts', 'scripts/lib', 'scripts/image-to-3d', 'templates',
+  'references', 'workflows', 'agents', 'presets', 'routing', 'schemas', 'scripts', 'scripts/lib', 'scripts/image-to-3d', 'templates', 'templates/library',
   'tests', 'tests/fixtures', 'evals', 'evals/results',
 ]);
 const EMPTY_OK = new Set(['.gitkeep', '.keep']);
@@ -648,6 +660,14 @@ export async function validateSkill(root = PACKAGE_ROOT, options = {}) {
   checks.push(await checkPlaceholders(ctx));
   checks.push(await checkSecrets(ctx));
   checks.push(await checkMasterMentions(ctx));
+  if (mode === 'package' && rootAbs === PACKAGE_ROOT) {
+    const { checkRoster } = await import('./agents.mjs');
+    const { verifyLibrary } = await import('./template-library.mjs');
+    const roster = await checkRoster();
+    checks.push(makeCheck('roster', `Agent roster consistent (${roster.agents} agents)`, roster.problems));
+    const lib = await verifyLibrary();
+    checks.push(makeCheck('library', `Component library verified (${lib.components} components, ${lib.sources} sources)`, lib.problems));
+  }
   const summary = { pass: 0, fail: 0, warn: 0, skip: 0 };
   for (const c of checks) summary[c.status]++;
   return { ok: summary.fail === 0, root: rootAbs, mode, checks, summary };
@@ -692,6 +712,8 @@ Gate A (skill package integrity). Read-only checks:
                    fenced blocks are exempt, so wrap intentional mentions in backticks)
   secrets          no API-key, token or private-key patterns (values are never printed)
   master-mentions  MASTER_INSTRUCTIONS.md mentions every reference and workflow file
+  roster           (package mode) agents/ matches routing/agent-map.json and the modules they read
+  library          (package mode) templates/library hashes, licences and risk scan verify
 tests/fixtures, node_modules and .git are excluded from scans.
 
 Options:

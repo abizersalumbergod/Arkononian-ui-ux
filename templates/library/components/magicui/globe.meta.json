@@ -1,0 +1,6 @@
+{
+  "dependencies": [
+    "cobe@^0.6.4",
+    "motion"
+  ]
+}

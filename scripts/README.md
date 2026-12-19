@@ -344,6 +344,30 @@ Checks: environment files ignored and not tracked, secret-like strings (patterns
 
 Exit codes: 0 no failures, 1 failures (or warnings with `--strict`), 64 usage error. Limits: it reads source text only, does not read git history, cannot verify that package names exist and examines the root `package.json` only.
 
+## design-read.mjs
+
+Reads the design of a project (`--project <dir>`), one HTML file (`--html <file>`) or a public page (`--url <url>`). The URL reader honours robots.txt (exit 3 when disallowed; there is no override), fetches one page and up to eight same-origin stylesheets, sends no cookies and executes no page script. `--browser` adds a Chromium pass through Playwright (resolved like `visual-check`) that measures computed colours, fonts, resources and section geometry and saves screenshots at 1280 and 375 px (`--screenshots <dir>`); when Playwright is missing the source read still runs and the read says the measured pass did not. `--out <dir>` writes `design-read.json` and `design-read.md`; `--save` stores the read in the learning store; `compare a.json b.json` prints shared fonts, near-identical colours, section overlap and motion libraries. Exit codes: 0 ok, 2 error, 3 blocked by robots.txt, 64 usage. Schema id `arkononion/design-read@1`.
+
+## template-library.mjs
+
+Search, inspect, copy, verify and refresh `templates/library` (235 free components under MIT, pinned to commit SHAs, hashed and risk-scanned) and the user's learned templates. `list`, `search <words> [--learned]`, `show <id> [--code]`, `use <id...> --to <dir> [--notices <file>] [--apply]` (dry run by default; works for learned ids), `verify` (offline: hashes, licences, risk scan, index), `vet <path>` (risk scan for any file or folder), `sync [--only <source>] [--apply]` (network; refuses a source whose licence is missing or not plain MIT), `sources`, and `promote --project <dir> --name <site> [--design-read <json>] [--apply]`, which copies the site into the user's store and harvests every component file and HTML landmark block into the learned index, skipping files with secrets or high-risk code. Exit codes: 0 ok, 1 problems, 64 usage, 69 network.
+
+## learn.mjs
+
+The learning loop. `recall --task <text> [--stack <list>]` prints promoted rules, active preferences, open mistakes and recent builds; `log-mistake`, `log-preference`, `log-build`, `resolve <id>`, `ingest <report.json>` (visual-check, baseline-check, quality-report or a findings array), `promote-rules`, `stats`, `where`, `forget <id>` and `forget --all --yes`. The store is `~/.arkononion` unless `ARKONONION_HOME` is set; `--store project` uses `<project>/.arkononion`. Everything is redacted before it is written. Exit codes: 0 ok, 1 problems, 64 usage.
+
+## agents.mjs
+
+The agent roster. `list`, `plan --task <text> [--needs a,b]` (core agents plus the extras the request needs, laid out as waves with file ownership; exit 1 on an ownership conflict), `install [--to <dir>] [--user] [--force] [--only a,b] [--apply]` (project `.claude/agents` by default; dry run unless `--apply`; `--user` writes to `~/.claude/agents` and needs the user's approval) and `check` (front matter, tools, models, `routing/agent-map.json`, modules read). Exit codes: 0 ok, 1 problems, 64 usage.
+
+## skill-intake.mjs
+
+`scan <folder> [--json]` reads another skill, plugin or agent repository as data (nothing is run or installed) and reports its skills and agents, licence, hooks and install scripts, executable files, high-risk and instruction-like text, overlap with this package's modules and a verdict: `new-module`, `extend-existing`, `review-first` or `study-only`. Exit 1 for the last two.
+
+## re-ledger.mjs
+
+The evidence ledger for reverse engineering and competitor research: `init`, `ask`, `add --class observed|derived|inferred|unknown`, `resolve`, `show` and `check`. `check` fails when an observed or derived claim has no evidence, an inferred claim is marked high confidence, an unknown claim is not low confidence, or a question is marked answered without an observed or derived claim behind it. Default file `research/reverse-engineering/ledger.json`. Exit codes: 0 ok, 1 check failed, 64 usage.
+
 ## lib/schema.mjs (library)
 
 A zero-dependency subset of JSON Schema. Supported keywords:

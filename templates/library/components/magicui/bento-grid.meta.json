@@ -1,0 +1,8 @@
+{
+  "dependencies": [
+    "@radix-ui/react-icons"
+  ],
+  "registryDependencies": [
+    "button"
+  ]
+}

@@ -1,0 +1,649 @@
+{
+  "version": 1,
+  "waves": [
+    {
+      "id": 0,
+      "name": "plan",
+      "purpose": "Recall, route, tier, wave plan, file ownership."
+    },
+    {
+      "id": 1,
+      "name": "discover",
+      "purpose": "Recall memory, research, find components. Read-only or research folders only."
+    },
+    {
+      "id": 2,
+      "name": "foundation",
+      "purpose": "Direction, tokens, copy, search plan. Small files, one owner each."
+    },
+    {
+      "id": 3,
+      "name": "build",
+      "purpose": "Parallel builders on separate paths, then the integrator."
+    },
+    {
+      "id": 4,
+      "name": "verify",
+      "purpose": "Independent checks in parallel, then the gatekeeper."
+    },
+    {
+      "id": 5,
+      "name": "learn",
+      "purpose": "Design read, template promotion, mistakes and preferences logged."
+    }
+  ],
+  "agents": [
+    {
+      "name": "project-orchestrator",
+      "waves": [
+        0
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        ".arkononion-plan/**"
+      ],
+      "modules": [
+        "delivery-orchestration",
+        "agent-orchestration",
+        "quality-gates"
+      ],
+      "writes": true
+    },
+    {
+      "name": "learning-curator",
+      "waves": [
+        1,
+        5
+      ],
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [
+        "~/.arkononion/memory/**"
+      ],
+      "modules": [
+        "learning-loop"
+      ],
+      "writes": false
+    },
+    {
+      "name": "reverse-engineer",
+      "waves": [
+        1
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash",
+        "WebFetch",
+        "WebSearch"
+      ],
+      "owns": [
+        "research/reverse-engineering/**"
+      ],
+      "modules": [
+        "reverse-engineering",
+        "design-reading-and-templates"
+      ],
+      "writes": false
+    },
+    {
+      "name": "competitor-analyst",
+      "waves": [
+        1
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash",
+        "WebFetch",
+        "WebSearch"
+      ],
+      "owns": [
+        "research/competitors/**"
+      ],
+      "modules": [
+        "reverse-engineering",
+        "positioning-and-research"
+      ],
+      "writes": false
+    },
+    {
+      "name": "skill-intake-analyst",
+      "waves": [
+        1
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [
+        "research/skill-intake/**",
+        "references/*.md (new modules only, with approval)"
+      ],
+      "modules": [
+        "skill-internalization",
+        "skill-delegation"
+      ],
+      "writes": false
+    },
+    {
+      "name": "template-librarian",
+      "waves": [
+        1,
+        5
+      ],
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [
+        "~/.arkononion/templates/**"
+      ],
+      "modules": [
+        "design-reading-and-templates",
+        "craft-library"
+      ],
+      "writes": false
+    },
+    {
+      "name": "design-director",
+      "waves": [
+        2
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "design/direction.md"
+      ],
+      "modules": [
+        "design-intelligence",
+        "visual-systems",
+        "typography-and-layout",
+        "visual-critique"
+      ],
+      "writes": true
+    },
+    {
+      "name": "token-engineer",
+      "waves": [
+        2
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "src/styles/tokens.*",
+        "tailwind.config.*",
+        "design/tokens.json"
+      ],
+      "modules": [
+        "design-tokens",
+        "visual-systems",
+        "responsive-design"
+      ],
+      "writes": true
+    },
+    {
+      "name": "copywriter",
+      "waves": [
+        2
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "content/**",
+        "src/content/**"
+      ],
+      "modules": [
+        "copywriting",
+        "prose-humanizing",
+        "site-structure-and-content"
+      ],
+      "writes": true
+    },
+    {
+      "name": "seo-specialist",
+      "waves": [
+        2
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "src/seo/**",
+        "public/robots.txt",
+        "public/sitemap*"
+      ],
+      "modules": [
+        "seo-and-discoverability",
+        "site-structure-and-content"
+      ],
+      "writes": true
+    },
+    {
+      "name": "conversion-analyst",
+      "waves": [
+        2,
+        4
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [],
+      "modules": [
+        "conversion-optimization",
+        "measurement-and-tracking",
+        "positioning-and-research"
+      ],
+      "writes": false
+    },
+    {
+      "name": "asset-producer",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "public/assets/**",
+        "assets/**"
+      ],
+      "modules": [
+        "asset-generation",
+        "image-pipelines",
+        "audio-pipelines"
+      ],
+      "writes": true
+    },
+    {
+      "name": "component-builder",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "src/components/**",
+        "src/app/**",
+        "src/pages/**"
+      ],
+      "modules": [
+        "frontend-architecture",
+        "landing-page-engineering",
+        "dashboard-engineering",
+        "interaction-design",
+        "responsive-design"
+      ],
+      "writes": true
+    },
+    {
+      "name": "motion-engineer",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "src/motion/**",
+        "src/styles/motion.*"
+      ],
+      "modules": [
+        "motion-engineering",
+        "interaction-design",
+        "shader-and-creative-coding"
+      ],
+      "writes": true
+    },
+    {
+      "name": "three-d-engineer",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "src/three/**",
+        "public/models/**"
+      ],
+      "modules": [
+        "three-dimensional-web",
+        "image-to-3d-pipeline",
+        "shader-and-creative-coding",
+        "performance"
+      ],
+      "writes": true
+    },
+    {
+      "name": "video-producer",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "video/**"
+      ],
+      "modules": [
+        "hyperframes-video",
+        "video-pipelines",
+        "audio-pipelines"
+      ],
+      "writes": true
+    },
+    {
+      "name": "backend-api-engineer",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "src/api/**",
+        "src/server/**",
+        "app/api/**"
+      ],
+      "modules": [
+        "api-protection",
+        "backend-performance",
+        "security-and-privacy",
+        "domain-model"
+      ],
+      "writes": true
+    },
+    {
+      "name": "database-engineer",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "db/**",
+        "migrations/**",
+        "supabase/**"
+      ],
+      "modules": [
+        "database-integrity",
+        "domain-model",
+        "privacy-and-compliance"
+      ],
+      "writes": true
+    },
+    {
+      "name": "integrator",
+      "waves": [
+        3
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Grep",
+        "Glob"
+      ],
+      "owns": [
+        "package.json",
+        "src/index.*",
+        "src/main.*"
+      ],
+      "modules": [
+        "delivery-orchestration",
+        "frontend-architecture",
+        "review-and-handoff"
+      ],
+      "writes": true
+    },
+    {
+      "name": "security-reviewer",
+      "waves": [
+        4
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [],
+      "modules": [
+        "security-and-privacy",
+        "security-hardening",
+        "api-protection",
+        "privacy-and-compliance"
+      ],
+      "writes": false
+    },
+    {
+      "name": "accessibility-auditor",
+      "waves": [
+        4
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [],
+      "modules": [
+        "accessibility",
+        "visual-testing"
+      ],
+      "writes": false
+    },
+    {
+      "name": "performance-auditor",
+      "waves": [
+        4
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [],
+      "modules": [
+        "performance",
+        "backend-performance",
+        "load-and-qa-testing"
+      ],
+      "writes": false
+    },
+    {
+      "name": "visual-qa-tester",
+      "waves": [
+        4
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [
+        "qa/**"
+      ],
+      "modules": [
+        "visual-testing",
+        "visual-critique",
+        "responsive-design"
+      ],
+      "writes": false
+    },
+    {
+      "name": "devops-release-engineer",
+      "waves": [
+        4
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [
+        ".github/workflows/**",
+        "Dockerfile",
+        "deploy/**"
+      ],
+      "modules": [
+        "devsecops-and-deployment",
+        "observability-and-alerting",
+        "scalability-and-reliability",
+        "production-readiness"
+      ],
+      "writes": false
+    },
+    {
+      "name": "quality-gatekeeper",
+      "waves": [
+        4
+      ],
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [
+        "reports/quality-report.json"
+      ],
+      "modules": [
+        "quality-gates",
+        "review-and-handoff",
+        "production-readiness"
+      ],
+      "writes": false
+    },
+    {
+      "name": "design-reader",
+      "waves": [
+        5
+      ],
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "owns": [
+        "reports/design-read.*"
+      ],
+      "modules": [
+        "design-reading-and-templates"
+      ],
+      "writes": false
+    }
+  ]
+}

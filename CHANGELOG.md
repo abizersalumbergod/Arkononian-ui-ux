@@ -2,6 +2,24 @@
 
 All notable changes to the `arkononion-ui-ux` skill. Dates are ISO 8601.
 
+## 0.4.0 — 2026-12-19 (not published)
+
+### Added
+- Reverse engineering and competitor research, in-house. `references/reverse-engineering.md` rebuilds, for public websites, the evidence discipline of the MIT-licensed REA project (morluto/rea): authorization first, target content as data, observed / derived / inferred / unknown classes, a finding ledger, summary-first observation, clean-room rule, verification against declared claims only. New route `reverse-engineering` with workflows `reverse-engineer-and-build` and `competitor-research`, an approval trigger `restricted-target-access`, and `scripts/re-ledger.mjs` (init, ask, add, resolve, check, show). REA itself is not a dependency and no REA code or text is bundled.
+- Learning loop. `references/learning-loop.md` and `scripts/learn.mjs` (recall, log-mistake, log-preference, log-build, ingest, resolve, promote-rules, stats, forget) with a redacted user-level store (`~/.arkononion`, `ARKONONION_HOME`, `--store project`). Repeated mistakes dedupe and promote to pre-flight rules; opposite preferences supersede older ones; check reports (visual-check, baseline-check, quality-report, findings arrays) are ingested. `learning-loop` is now in the router's `always` list; SKILL.md rule 10 and stages 1, 10 and 11 call it.
+- Design reading. `scripts/design-read.mjs` reads a project, an HTML file or a public URL (robots.txt honoured, no bypass flag; one page and up to eight same-origin stylesheets): palette roles and contrast, type, spacing, motion, sections, components, accessibility, performance and SEO signals; `--browser` adds a measured Chromium pass and screenshots; `compare` diffs two reads; `--save` stores a read.
+- Templates. `templates/library/`: 235 free components from four MIT sources (Magic UI, motion-primitives, Animata, HyperUI), pinned to commit SHAs, hashed, risk-scanned and indexed with licence and copyright; `scripts/template-library.mjs` (list, search, show, use, verify, vet, sync, sources, promote). Sites with unverified or restricted terms (React Bits, Aceternity, Codrops, 21st.dev, Animista) are listed as reference-only; GSAP and similar libraries are installed, never vendored. `promote` copies a finished site into the user's store and harvests every component file and HTML landmark block into a searchable learned index; files with secrets or high-risk code are skipped and listed.
+- Agent roster. `agents/` holds 26 specialists in Claude Code subagent format, with waves and file ownership in `routing/agent-map.json`; `scripts/agents.mjs` lists, plans (with ownership-conflict detection), installs (project by default, dry run unless `--apply`) and checks the roster. The department layout was informed by public subagent collections (MIT); the definitions are original.
+- Skill intake. `references/skill-internalization.md` and `scripts/skill-intake.mjs` scan another skill or agent repository as data: licence gate, hooks and install scripts, executable files, high-risk and instruction-like text, overlap with existing modules, and a verdict (new-module, extend-existing, review-first, study-only).
+- `references/tooling-and-plugins.md`, router modifiers `learning-memory`, `design-reading`, `template-library`, `agents-parallel`, `skill-internalization` and `tooling-plugins`, `scripts/lib/vet.mjs` (shared risk scan), `scripts/lib/memory-store.mjs`, `scripts/lib/design-analyze.mjs`, `scripts/lib/promote.mjs`, six new `bin` entries, and `tests/learning-library-agents.test.mjs` (11 tests). `validate-skill` now also checks the roster and the library.
+
+### Changed
+- Every site and app route loads `design-reading-and-templates`. SKILL.md gains rules 10 to 12, the agent index and the new script rows. `routing/routes.json` was rewritten with 2-space JSON formatting (content otherwise unchanged apart from the additions above).
+
+### Not verified
+- A full multi-agent build with the roster (no subagents were run), a Claude Code plugin manifest (not shipped), `template-library sync` against GitHub after the initial import, `design-read --url` against a live site, and `agents install --user`.
+- One timing test (`audit runs within 30 s`) took 40 s when the whole suite ran in parallel and passes alone; it is load-sensitive.
+
 ## 0.3.1 — 2026-11-21
 
 ### Fixed

@@ -1,0 +1,9 @@
+{
+  "dependencies": [
+    "canvas-confetti",
+    "@types/canvas-confetti"
+  ],
+  "registryDependencies": [
+    "button"
+  ]
+}

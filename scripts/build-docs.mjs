@@ -31,10 +31,11 @@ const MODULE_ORDER = [
   'positioning-and-research', 'measurement-and-tracking', 'launch-and-distribution', 'growth-channels',
   'production-readiness', 'security-hardening', 'api-protection', 'database-integrity', 'backend-performance', 'scalability-and-reliability', 'devsecops-and-deployment', 'observability-and-alerting', 'load-and-qa-testing', 'privacy-and-compliance',
   'quality-gates', 'skill-audit',
+  'reverse-engineering', 'skill-internalization', 'learning-loop', 'design-reading-and-templates', 'agent-orchestration', 'tooling-and-plugins',
 ];
 const WORKFLOW_ORDER = [
   'new-product', 'existing-project', 'landing-page', 'dashboard', 'ecommerce', 'cinematic-3d', 'design-system',
-  'asset-production', 'demo-video', 'visual-regression',
+  'asset-production', 'demo-video', 'visual-regression', 'reverse-engineer-and-build', 'competitor-research',
 ];
 
 function parseArgs(argv) {

@@ -61,6 +61,8 @@ Confirm column: check the current host's available-skills list or installed-skil
 
 Skills not to delegate to: `notion-design` (reverse-engineers a third-party brand and proprietary fonts; rejected in [skill-audit](skill-audit.md)).
 
+Reverse engineering, competitor research, skill intake, the learning loop, design reading, the component library and the agent roster are also in-house: no external skill, MCP server or plugin is needed. The REA project (morluto/rea, MIT) was studied and its evidence method rebuilt for websites in [reverse-engineering](reverse-engineering.md); other skills are absorbed through [skill-internalization](skill-internalization.md), and the roster is described in [agent-orchestration](agent-orchestration.md).
+
 Topics with no row above are not gaps: test-first logic, bug diagnosis, deep-module design, specs and tickets, review and handoff, lean code, plain prose, terse chat, copy, SEO, conversion, measurement, launch and growth channels, security hardening, API protection, data integrity, backend performance, scaling and reliability, CI and deployment, observability, load and QA testing, and privacy and compliance each have an owning module in this package, indexed in [craft-library](craft-library.md).
 
 ### Delegation chains (source: claudekit design skill, MIT)
