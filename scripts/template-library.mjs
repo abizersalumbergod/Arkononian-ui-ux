@@ -10,7 +10,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 import { PACKAGE_ROOT, isMainModule } from './lib/fsutil.mjs';
-import { isBlocked, sha256, summarize, vetText } from './lib/vet.mjs';
+import { isBlocked, sha256Text, summarize, vetText } from './lib/vet.mjs';
 import { learnedIndexPath, resolveStoreDir } from './lib/memory-store.mjs';
 
 export const EXIT = Object.freeze({ OK: 0, FAIL: 1, USAGE: 64, NETWORK: 69 });
@@ -178,7 +178,7 @@ export async function syncLibrary({ only, apply = false, log = () => {}, token =
       if (isBlocked(vet)) { problems.push(`${src.id}/${item.id}: blocked by vet (${vet.filter((f) => !f.allowed && f.level !== 'low').map((f) => f.id).join(', ')})`); continue; }
       const entryFiles = files.map((f) => ({
         path: toPosix(path.posix.join('components', src.id, f.rel)),
-        sha256: sha256(f.body),
+        sha256: sha256Text(f.body),
         bytes: Buffer.byteLength(f.body),
         role: f.role,
       }));
@@ -256,7 +256,7 @@ export async function verifyLibrary() {
       const file = path.join(LIBRARY_DIR, f.path);
       if (!existsSync(file)) { problems.push(`${c.id}: missing file ${f.path}`); continue; }
       const body = await readFile(file);
-      if (sha256(body) !== f.sha256) problems.push(`${c.id}: hash mismatch for ${f.path}`);
+      if (sha256Text(body) !== f.sha256) problems.push(`${c.id}: hash mismatch for ${f.path}`);
       if (f.role === 'component') {
         const vet = vetText(body.toString('utf8'), { allow: Object.keys(c.vet?.allow ?? {}) });
         if (isBlocked(vet)) problems.push(`${c.id}: ${f.path} has unaccepted risk findings (${vet.filter((x) => !x.allowed && x.level !== 'low').map((x) => x.id).join(', ')})`);

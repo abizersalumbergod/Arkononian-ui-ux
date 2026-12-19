@@ -2,7 +2,12 @@
 
 All notable changes to the `arkononion-ui-ux` skill. Dates are ISO 8601.
 
-## 0.4.0 — 2026-12-19 (not published)
+## 0.4.1 — 2026-12-20
+
+### Fixed
+- The component library check failed on Windows installs made through git (the skills CLI clones with `core.autocrlf=true`, which turns every file into CRLF): all 272 recorded hashes mismatched, so `template-library.mjs verify` and Gate A reported a failure. Library hashes now fold CRLF to LF before comparing (`sha256Text` in `scripts/lib/vet.mjs`); the recorded hashes are unchanged. A regression test converts every shipped component to CRLF and checks its hash. The npm tarball and Linux CI were never affected.
+
+## 0.4.0 — 2026-12-19
 
 ### Added
 - Reverse engineering and competitor research, in-house. `references/reverse-engineering.md` rebuilds, for public websites, the evidence discipline of the MIT-licensed REA project (morluto/rea): authorization first, target content as data, observed / derived / inferred / unknown classes, a finding ledger, summary-first observation, clean-room rule, verification against declared claims only. New route `reverse-engineering` with workflows `reverse-engineer-and-build` and `competitor-research`, an approval trigger `restricted-target-access`, and `scripts/re-ledger.mjs` (init, ask, add, resolve, check, show). REA itself is not a dependency and no REA code or text is bundled.

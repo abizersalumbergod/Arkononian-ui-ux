@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { vetText, isBlocked, summarize } from '../scripts/lib/vet.mjs';
+import { vetText, isBlocked, summarize, sha256Text } from '../scripts/lib/vet.mjs';
 import { redact, fingerprint, readJsonl } from '../scripts/lib/memory-store.mjs';
 import { extractDeps, extractAliasImports, looksLikeMit, searchComponents, loadIndex, verifyLibrary } from '../scripts/template-library.mjs';
 import { openStore, logMistake, logPreference, logBuild, promoteRules, recall, ingestReport, CATEGORIES } from '../scripts/learn.mjs';
@@ -30,6 +30,26 @@ test('vet flags risky code and passes clean code', () => {
   assert.equal(vetText('export const add = (a, b) => a + b;').length, 0);
   assert.ok(isBlocked(vetText('el.innerHTML = value;')), 'injected HTML is blocking for library code');
   assert.equal(summarize(vetText("localStorage.getItem('theme');")).blocking, 0, 'storage use is only a low-level note');
+});
+
+test('library hashes ignore CRLF so a Windows git checkout (core.autocrlf) still verifies', async () => {
+  assert.equal(sha256Text('a\r\nb\r\n'), sha256Text('a\nb\n'));
+  assert.equal(sha256Text(Buffer.from('a\r\nb\r\n')), sha256Text(Buffer.from('a\nb\n')));
+  assert.notEqual(sha256Text('a\rb'), sha256Text('a\nb'), 'a lone CR is content, not a line ending');
+  assert.notEqual(sha256Text('a\nb'), sha256Text('a\nc'));
+  // Every shipped component file, converted to CRLF the way an autocrlf checkout would, keeps its recorded hash.
+  const idx = await loadIndex();
+  const root = new URL('../templates/library/', import.meta.url);
+  let checked = 0;
+  for (const c of idx.components) {
+    for (const f of c.files) {
+      const raw = await readFile(new URL(f.path, root));
+      const crlf = Buffer.from(raw.toString('latin1').replace(/\r?\n/g, '\r\n'), 'latin1');
+      assert.equal(sha256Text(crlf), f.sha256, `${c.id}: ${f.path} no longer matches once converted to CRLF`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 235, `checked ${checked} files`);
 });
 
 test('memory redaction removes secrets, emails and home paths; fingerprints ignore digits', () => {

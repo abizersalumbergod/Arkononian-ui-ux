@@ -86,3 +86,15 @@ export const isBlocked = (findings) => summarize(findings).blocking > 0;
 export function sha256(data) {
   return createHash('sha256').update(data).digest('hex');
 }
+
+/**
+ * SHA-256 of a file's content with CRLF folded to LF, hex. Git on Windows can rewrite line endings
+ * on checkout (core.autocrlf), so a library file hashed on LF content must still match its CRLF copy.
+ * Buffers are folded byte for byte (latin1 round trip), so other bytes are never altered; a lone CR stays.
+ */
+export function sha256Text(data) {
+  const folded = Buffer.isBuffer(data)
+    ? Buffer.from(data.toString('latin1').replace(/\r\n/g, '\n'), 'latin1')
+    : String(data).replace(/\r\n/g, '\n');
+  return sha256(folded);
+}
