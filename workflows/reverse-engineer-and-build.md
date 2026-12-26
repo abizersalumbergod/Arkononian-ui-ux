@@ -31,6 +31,7 @@ Study a public website, page or effect from evidence, write a clean-room specifi
    - **Exit check:** `re-ledger check` passes; unknowns are listed.
 3. **Specify (stage 3).**
    - Write the build spec from the outline in [reverse-engineering](../references/reverse-engineering.md): sections, measured design facts, behaviours, content model, improvements, left-out items, declared claims. Own words; no pasted source.
+   - The build is a new project, so the whole [app-baseline](../references/app-baseline.md) applies even where the target lacks it; add its due rows to the spec.
    - Decide which items to improve (accessibility, speed, clarity) and what the user's brand changes. Agree the spec with the user when unknowns affect scope.
    - **Exit check:** spec exists with at least one declared claim per section.
 4. **Plan the company (stage 3).**

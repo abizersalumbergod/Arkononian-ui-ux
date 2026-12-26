@@ -28,17 +28,32 @@ function jaccard(a, b) {
   return n / (a.size + b.size - n);
 }
 
-/** Licence of a folder from LICENSE files, package.json or SKILL.md front matter. */
+const LICENSE_FILE = /(^|\/)(license|licence|copying)([-_.](mit|apache(-2\.0)?|bsd|isc))?(\.(md|txt|rst))?$/i;
+const depth = (f) => f.path.split('/').length;
+
+/** Licence named by one licence text. A Commons Clause is checked first: it sits on top of an otherwise permissive text. */
+function licenseOfText(text) {
+  const t = text.replace(/\s+/g, ' ');
+  const base = looksLikeMit(t.replace(/commons clause/gi, '')) ? 'MIT'
+    : /apache license/i.test(t) && /version 2\.0/i.test(t) ? 'Apache-2.0'
+      : /redistribution and use in source and binary forms/i.test(t) ? 'BSD'
+        : /gnu (affero |lesser )?general public license/i.test(t) ? 'GPL-family' : 'unrecognised';
+  if (/commons clause/i.test(t)) return { id: `${base} + Commons Clause`, allowed: false };
+  return { id: base, allowed: ['MIT', 'Apache-2.0', 'BSD'].includes(base) };
+}
+
+/**
+ * Licence of a folder from LICENSE files, package.json or SKILL.md front matter. The files nearest the
+ * root decide. With several of them (LICENSE-MIT beside LICENSE-APACHE) a permissive one is enough,
+ * unless any of them carries a Commons Clause.
+ */
 export function detectLicense(files) {
-  const lic = files.find((f) => /(^|\/)(license|licence|copying)(\.[a-z]+)?$/i.test(f.path));
-  if (lic) {
-    if (looksLikeMit(lic.text)) return { id: 'MIT', source: lic.path, allowed: true };
-    const t = lic.text.replace(/\s+/g, ' ');
-    if (/apache license/i.test(t) && /version 2\.0/i.test(t)) return { id: 'Apache-2.0', source: lic.path, allowed: true };
-    if (/redistribution and use in source and binary forms/i.test(t)) return { id: 'BSD', source: lic.path, allowed: true };
-    if (/commons clause/i.test(t)) return { id: 'MIT + Commons Clause', source: lic.path, allowed: false };
-    if (/gnu (affero )?general public license/i.test(t)) return { id: 'GPL-family', source: lic.path, allowed: false };
-    return { id: 'unrecognised', source: lic.path, allowed: false };
+  const found = files.filter((f) => LICENSE_FILE.test(f.path));
+  if (found.length) {
+    const nearest = Math.min(...found.map(depth));
+    const all = found.filter((f) => depth(f) === nearest).map((f) => ({ ...licenseOfText(f.text), source: f.path }));
+    const pick = all.find((l) => /commons clause/i.test(l.id)) ?? all.find((l) => l.allowed) ?? all[0];
+    return { id: pick.id, source: pick.source, allowed: pick.allowed };
   }
   const pkg = files.find((f) => /(^|\/)package\.json$/.test(f.path));
   if (pkg) { try { const j = JSON.parse(pkg.text); if (j.license) return { id: String(j.license), source: pkg.path, allowed: ALLOWED_LICENSES.includes(String(j.license)) }; } catch { /* ignore */ } }

@@ -21,18 +21,18 @@ const CORE = ['project-orchestrator', 'learning-curator', 'template-librarian', 
 /** Extra agents a need pulls in, and the words in a task that signal the need. */
 export const NEEDS = {
   research: { agents: ['reverse-engineer'], words: /reverse.?engineer|rebuild (this|that|the) (site|page)|clone|how (does|did) .* (work|build)|replicate/i },
-  competitors: { agents: ['competitor-analyst'], words: /competitor|market research|benchmark|compare (with|against)|alternatives/i },
+  competitors: { agents: ['competitor-analyst'], words: /\bcompetitors?\b|market research|\bbenchmark|compare (with|against)|\balternatives\b/i },
   intake: { agents: ['skill-intake-analyst'], words: /absorb|internalize|learn from (this|that) skill|copy (this|that|other) skill|skill repo/i },
-  copy: { agents: ['copywriter'], words: /copy|headline|content|wording|microcopy|landing|marketing/i },
-  seo: { agents: ['seo-specialist'], words: /\bseo\b|search|rank|sitemap|discoverab/i },
-  conversion: { agents: ['conversion-analyst'], words: /convert|conversion|signup|checkout|pricing|funnel|lead/i },
-  motion: { agents: ['motion-engineer'], words: /motion|animat|transition|scroll effect|parallax|gsap/i },
+  copy: { agents: ['copywriter'], words: /\b(?:micro|web|ad )?copy\b|copywrit|\bheadlines?\b|\bcontent\b|\bwording\b|\blanding\b|\bmarketing\b/i },
+  seo: { agents: ['seo-specialist'], words: /\bseo\b|\bsearch (?:engines?|results?|rankings?|console|traffic)\b|\brank(?:s|ed|ing|ings)?\b|\bsitemap|discoverab/i },
+  conversion: { agents: ['conversion-analyst'], words: /\bconver(?:t|ts|ting|sions?)\b|\bsign-?ups?\b|\bcheckout\b|\bpricing\b|\bfunnels?\b|\bleads\b|\blead (?:gen|capture|form|magnet)/i },
+  motion: { agents: ['motion-engineer'], words: /\bmotion\b|\banimat|\btransitions?\b|scroll effect|\bparallax\b|\bgsap\b/i },
   '3d': { agents: ['three-d-engineer'], words: /\b3d\b|three\.?js|webgl|shader|r3f/i },
-  video: { agents: ['video-producer'], words: /video|hyperframes|reel|trailer|demo film/i },
-  assets: { agents: ['asset-producer'], words: /image|illustration|icon set|asset|photo|audio|music/i },
-  backend: { agents: ['backend-api-engineer'], words: /api|backend|server|auth|login|form submit|webhook|payment/i },
-  database: { agents: ['database-engineer'], words: /database|postgres|supabase|schema|migration|store data|user accounts/i },
-  release: { agents: ['devops-release-engineer'], words: /deploy|release|launch|go live|production|ci\b|hosting/i },
+  video: { agents: ['video-producer'], words: /\bvideos?\b|\bhyperframes\b|\breels?\b|\btrailers?\b|demo film/i },
+  assets: { agents: ['asset-producer'], words: /\bimages?\b|\bimagery\b|\billustrations?\b|\bicon set|\bassets?\b|\bphoto(?:s|graphy|graphs?)?\b|\baudio\b|\bmusic\b/i },
+  backend: { agents: ['backend-api-engineer'], words: /\bapis?\b|\bback-?end\b|\bservers?\b|\bauth(?:entication|orization|orisation)?\b|\blog-?in\b|\bsign-?in\b|\bform submi|\bwebhooks?\b|\bpayments?\b/i },
+  database: { agents: ['database-engineer'], words: /\bdatabases?\b|\bpostgres|\bsupabase\b|\bschemas?\b|\bmigrations?\b|\bstore data\b|\buser accounts?\b/i },
+  release: { agents: ['devops-release-engineer'], words: /\bdeploy|\breleas(?:e|es|ing)\b|\blaunch|\bgo(?:ing)? live\b|\bproduction\b|\bci\b|\bhosting\b/i },
 };
 
 export async function loadAgents(dir = AGENTS_DIR) {
@@ -157,6 +157,7 @@ export async function main(argv) {
   } catch (e) { process.stderr.write(`${e.message}\n\n${HELP}\n`); return EXIT.USAGE; }
   const { values: v, positionals: [cmd] } = parsed;
   if (v.help || !cmd) { process.stdout.write(`${HELP}\n`); return cmd || v.help ? EXIT.OK : EXIT.USAGE; }
+  const names = (s) => String(s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   const say = (obj, text) => process.stdout.write(v.json ? `${JSON.stringify(obj, null, 2)}\n` : text);
 
   if (cmd === 'list') {
@@ -167,14 +168,21 @@ export async function main(argv) {
   }
   if (cmd === 'plan') {
     if (!v.task) { process.stderr.write('plan needs --task "<request>"\n'); return EXIT.USAGE; }
-    const plan = await planBuild({ task: v.task, needs: (v.needs ?? '').split(',').map((s) => s.trim()).filter(Boolean), route: v.route });
+    const needs = names(v.needs);
+    const unknown = needs.filter((n) => !Object.hasOwn(NEEDS, n));
+    if (unknown.length) { process.stderr.write(`unknown need: ${unknown.join(', ')}; use ${Object.keys(NEEDS).join(', ')}\n`); return EXIT.USAGE; }
+    const plan = await planBuild({ task: v.task, needs, route: v.route });
     const text = `${plan.waves.map((w) => `wave ${w.id} ${w.name} (parallel)\n${w.agents.map((a) => `  ${a.name.padEnd(26)} ${a.why.padEnd(28)} owns ${a.owns.join(', ') || '(read-only)'}`).join('\n')}`).join('\n\n')}\n\n${plan.conflicts.length ? `OWNERSHIP CONFLICTS\n${plan.conflicts.map((c) => `  wave ${c.wave}: ${c.a} and ${c.b} overlap on ${c.paths.join(' / ')}`).join('\n')}\n` : 'no ownership conflicts inside any wave\n'}${plan.parallelNote}\n`;
     say(plan, text);
     return plan.conflicts.length ? EXIT.FAIL : EXIT.OK;
   }
   if (cmd === 'install') {
     const to = v.user ? path.join(os.homedir(), '.claude', 'agents') : path.resolve(v.to ?? path.join(process.cwd(), '.claude', 'agents'));
-    const acts = await installAgents({ to, apply: v.apply, force: v.force, only: v.only?.split(',') });
+    const only = v.only === undefined ? undefined : names(v.only);
+    const roster = new Set((await loadAgents()).map((a) => a.fm.name));
+    const unknown = (only ?? []).filter((n) => !roster.has(n));
+    if (unknown.length || only?.length === 0) { process.stderr.write(unknown.length ? `unknown agent: ${unknown.join(', ')} (see: agents.mjs list)\n` : '--only needs one or more agent names\n'); return EXIT.USAGE; }
+    const acts = await installAgents({ to, apply: v.apply, force: v.force, only });
     say(acts, `${acts.map((a) => `${a.state === 'new' || a.state === 'overwrite' ? (v.apply ? 'installed' : 'would install') : a.state === 'same' ? 'unchanged' : 'kept (differs; use --force)'}  ${a.dest}`).join('\n')}\n${v.apply ? '' : 'dry run: add --apply to write\n'}${v.user ? 'target is your user folder; it applies to every project.\n' : ''}`);
     return EXIT.OK;
   }

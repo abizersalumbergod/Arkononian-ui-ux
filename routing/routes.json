@@ -8,6 +8,34 @@
     "references/capability-registry.md",
     "references/learning-loop.md"
   ],
+  "scope": {
+    "baseline": "routing/app-baseline.json",
+    "default": "project",
+    "designRoutes": [
+      "design-system",
+      "visual-qa",
+      "reverse-engineering"
+    ],
+    "mediaRoutes": [
+      "asset-production",
+      "video-production"
+    ],
+    "projectPatterns": [
+      "\\b(?:build|create|make|develop|design|code|ship|start|launch|scaffold|generate|rebuild|recreate|redesign|revamp|overhaul|modernise|modernize|clone|replicate|finish|complete|need|want|set up|improve|audit|harden|review|upgrade)\\b(?:(?!\\b(?:for|on|in|to|of|from|with|and|at|into|using|about(?! (?:page|us|section))|by|inside|within)\\b)[^.!?;:,]){0,60}?\\b(?:web ?sites?|sites?|web ?apps?|apps?|applications?|platforms?|products?|stores?|shops?|store ?fronts?|dashboards?|portals?|saas|landing pages?|home ?pages?|one[- ]pagers?|portfolios?|blogs?|magazines?|marketplaces?|mvps?|pwas?|admin panels?|back ?offices?|crms?|internal tools?|games?|configurators?)\\b(?!'s)(?!(?:\\s+\\w+){0,2}?\\s+(?:(?:components?|buttons?|forms?|fields?|inputs?|modals?|dialogs?|nav ?bars?|navigation|menus?|dropdowns?|headers?|footers?|heroes|hero|cards?|tables?|charts?|toasts?|banners?|sections?|widgets?|icons?|logos?|favicons?|tooltips?|sliders?|carousels?|toggles?|tabs?|sidebars?|skeletons?|loaders?|spinners?|animations?|transitions?|illustrations?|images?|photos?|copy|headlines?|texts?|music|audio|videos?|endpoints?|apis?|api routes?|webhooks?|functions?|hooks?|scripts?|quer(?:y|ies)|migrations?|schemas?|emails?|tests?|settings?|layouts?|colou?rs?|fonts?|themes?|bugs?|errors?|maps?|filters?|search|lists?|names?|titles?|urls?|domains?)|accessibility|performance|speed|seo|security|contrast|architecture)\\b)",
+      "\\b(?:whole|entire|full|complete|all of (?:my|the|our)) (?:\\w+ ){0,2}?(?:(?:web ?sites?|sites?|web ?apps?|apps?|applications?|platforms?|products?|stores?|shops?|store ?fronts?|dashboards?|portals?|saas|landing pages?|home ?pages?|one[- ]pagers?|portfolios?|blogs?|magazines?|marketplaces?|mvps?|pwas?|admin panels?|back ?offices?|crms?|internal tools?|games?|configurators?)|project|codebase|front ?end|back ?end)\\b(?!'s)",
+      "\\b(?:from scratch|end[- ]to[- ]end build|production[- ]ready|every page|all (?:the )?pages)\\b"
+    ],
+    "taskPatterns": [
+      "^(?:(?:please|hey|hi|ok|okay|now|can you|could you|would you|i (?:need|want) (?:you )?to|let'?s|help me|and|also|then)[ ,]+)*(?:fix|add|change|update|remove|delete|move|rename|tweak|adjust|replace|align|cent(?:er|re)|debug|resolve|correct|convert|optimi[sz]e|speed up|implement|write|swap|hide|show|enable|disable|install|connect|integrate|refactor|translate|test|explain|redesign|restyle|polish|animate|audit|improve|critique|beautify|recolou?r|why|what|where|how|is|does|install|rotate|review|check|increase|decrease|reduce|shorten|set)\\b",
+      "\\b(?:just|only|single|small|quick|tiny|little|minor|one) (?:\\w+ ){0,2}?(?:tasks?|changes?|fix(?:es)?|tweaks?|things?|(?:components?|buttons?|forms?|fields?|inputs?|modals?|dialogs?|nav ?bars?|navigation|menus?|dropdowns?|headers?|footers?|heroes|hero|cards?|tables?|charts?|toasts?|banners?|sections?|widgets?|icons?|logos?|favicons?|tooltips?|sliders?|carousels?|toggles?|tabs?|sidebars?|skeletons?|loaders?|spinners?|animations?|transitions?|illustrations?|images?|photos?|copy|headlines?|texts?|music|audio|videos?|endpoints?|apis?|api routes?|webhooks?|functions?|hooks?|scripts?|quer(?:y|ies)|migrations?|schemas?|emails?|tests?|settings?|layouts?|colou?rs?|fonts?|themes?|bugs?|errors?|maps?|filters?|search|lists?|names?|titles?|urls?|domains?))\\b",
+      "\\b(?:build|create|make|develop|design|code|ship|start|launch|scaffold|generate|rebuild|recreate|redesign|revamp|overhaul|modernise|modernize|clone|replicate|finish|complete|need|want|set up|improve|audit|harden|review|upgrade)\\b(?:(?!\\b(?:for|on|in|to|of|from|with|and|at|into|using|about(?! (?:page|us|section))|by|inside|within)\\b)[^.!?;:,]){0,60}?\\b(?:components?|buttons?|forms?|fields?|inputs?|modals?|dialogs?|nav ?bars?|navigation|menus?|dropdowns?|headers?|footers?|heroes|hero|cards?|tables?|charts?|toasts?|banners?|sections?|widgets?|icons?|logos?|favicons?|tooltips?|sliders?|carousels?|toggles?|tabs?|sidebars?|skeletons?|loaders?|spinners?|animations?|transitions?|illustrations?|images?|photos?|copy|headlines?|texts?|music|audio|videos?|endpoints?|apis?|api routes?|webhooks?|functions?|hooks?|scripts?|quer(?:y|ies)|migrations?|schemas?|emails?|tests?|settings?|layouts?|colou?rs?|fonts?|themes?|bugs?|errors?|maps?|filters?|search|lists?|names?|titles?|urls?|domains?)\\b",
+      "\\b(?:is|are|it'?s|keeps?|isn'?t|aren'?t|not|won'?t|doesn'?t|stopped) (?:\\w+ )?(?:broken|work(?:ing)?|load(?:ing)?|crash(?:es|ing)?|fail(?:s|ing)?|slow|open(?:ing)?|respond(?:ing)?)\\b"
+    ],
+    "designPatterns": [
+      "^(?:(?:please|now|can you|could you|help me|and|also|then)[ ,]+)*(?:design|redesign|restyle|polish|critique|beautify|recolou?r|animate|mock ?up|sketch|wireframe)\\b",
+      "\\b(?:colou?rs?|colou?r scheme|palettes?|fonts?|typograph\\w*|spacing|padding|margins?|layouts?|styl(?:e|es|ing)|visuals?|look and feel|hover|animations?|micro[- ]?interactions?|transitions?|design (?:review|critique|tokens?|systems?|tweaks?)|logos?|icons?|illustrations?|mock ?ups?|wireframes?|figma|posters?|themes?|dark mode|light mode|gradients?|shadows?|accessibility|contrast|rounded|whitespace|ui|ux)\\b"
+    ]
+  },
   "routes": [
     {
       "id": "landing-page",

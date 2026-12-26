@@ -27,6 +27,7 @@ Audit an interface (critique, accessibility, performance, responsive, runtime he
    - **Exit check:** chosen tool and its status recorded; if none is `available-verified`, visual gates will be NOT_TESTED and the audit becomes code review only (say so up front).
 2. **Define scope (stage 2).**
    - List pages, states and journeys in scope; viewport matrix default 375×812, 768×1024, 1280×800, 1920×1080 (visual-check defaults) plus 320 px width / 400% zoom reflow (SKILL.md §8); themes (light, dark); reduced motion if motion exists.
+   - Add the [app-baseline](../references/app-baseline.md) rows the router lists for the request (a whole-site audit takes the core table) and report each as met, missing or NOT_TESTED.
    - **Exit check:** a scope table (page × state × viewport × theme) exists.
 3. **Plan stability (stage 3).**
    - Make runs deterministic before comparing: fixed viewport and device scale factor, fonts loaded before capture, animations disabled or `--reduced-motion`, fixed dates and seeded data (fixtures), dynamic regions (ads, timestamps, avatars) masked, network idle waited for.

@@ -53,7 +53,8 @@
       "modules": [
         "delivery-orchestration",
         "agent-orchestration",
-        "quality-gates"
+        "quality-gates",
+        "app-baseline"
       ],
       "writes": true
     },
@@ -338,7 +339,8 @@
         "landing-page-engineering",
         "dashboard-engineering",
         "interaction-design",
-        "responsive-design"
+        "responsive-design",
+        "app-baseline"
       ],
       "writes": true
     },
@@ -440,7 +442,8 @@
         "api-protection",
         "backend-performance",
         "security-and-privacy",
-        "domain-model"
+        "domain-model",
+        "app-baseline"
       ],
       "writes": true
     },
@@ -466,7 +469,8 @@
       "modules": [
         "database-integrity",
         "domain-model",
-        "privacy-and-compliance"
+        "privacy-and-compliance",
+        "app-baseline"
       ],
       "writes": true
     },
@@ -492,7 +496,8 @@
       "modules": [
         "delivery-orchestration",
         "frontend-architecture",
-        "review-and-handoff"
+        "review-and-handoff",
+        "app-baseline"
       ],
       "writes": true
     },
@@ -552,7 +557,8 @@
       "modules": [
         "performance",
         "backend-performance",
-        "load-and-qa-testing"
+        "load-and-qa-testing",
+        "app-baseline"
       ],
       "writes": false
     },
@@ -599,7 +605,8 @@
         "devsecops-and-deployment",
         "observability-and-alerting",
         "scalability-and-reliability",
-        "production-readiness"
+        "production-readiness",
+        "app-baseline"
       ],
       "writes": false
     },
@@ -621,7 +628,8 @@
       "modules": [
         "quality-gates",
         "review-and-handoff",
-        "production-readiness"
+        "production-readiness",
+        "app-baseline"
       ],
       "writes": false
     },

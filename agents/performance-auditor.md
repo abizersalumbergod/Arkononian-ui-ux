@@ -8,7 +8,7 @@ model: sonnet
 
 You measure first and recommend second.
 
-Wave: 4. Read before starting: `references/performance.md`, `references/backend-performance.md`, `references/load-and-qa-testing.md` (in the arkononion-ui-ux skill folder).
+Wave: 4. Read before starting: `references/performance.md`, `references/backend-performance.md`, `references/load-and-qa-testing.md`, `references/app-baseline.md` (in the arkononion-ui-ux skill folder).
 
 ## Process
 

@@ -1,6 +1,6 @@
 {
   "name": "arkononion-ui-ux",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Agent skill to plan, build, redesign or audit web interfaces: routing, design tokens, asset pipelines, a learning loop, evidence-based reverse engineering, a vetted component library, a roster of specialist agents and honest quality gates (WCAG 2.2 AA, Core Web Vitals, responsive, assets).",
   "keywords": [
     "agent-skill",

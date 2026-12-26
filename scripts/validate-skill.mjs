@@ -49,7 +49,7 @@ export const PACKAGE_FILES = Object.freeze({
     'repo-guardrails.md', 'agent-writing.md', 'lean-code.md', 'prose-humanizing.md', 'terse-mode.md',
     'copywriting.md', 'seo-and-discoverability.md', 'site-structure-and-content.md', 'conversion-optimization.md',
     'positioning-and-research.md', 'measurement-and-tracking.md', 'launch-and-distribution.md', 'growth-channels.md',
-    'production-readiness.md', 'security-hardening.md', 'api-protection.md', 'database-integrity.md', 'backend-performance.md',
+    'app-baseline.md', 'production-readiness.md', 'security-hardening.md', 'api-protection.md', 'database-integrity.md', 'backend-performance.md',
     'scalability-and-reliability.md', 'devsecops-and-deployment.md', 'observability-and-alerting.md', 'load-and-qa-testing.md',
     'privacy-and-compliance.md',
     'reverse-engineering.md', 'skill-internalization.md', 'learning-loop.md', 'design-reading-and-templates.md',
@@ -68,7 +68,7 @@ export const PACKAGE_FILES = Object.freeze({
     'performance-auditor.md', 'visual-qa-tester.md', 'devops-release-engineer.md', 'quality-gatekeeper.md', 'design-reader.md',
   ],
   presets: ['README.md', 'cinematic-noir.json', 'monochrome-editorial.json', 'precision-saas.json', 'warm-commerce.json'],
-  routing: ['routes.json', 'agent-map.json'],
+  routing: ['routes.json', 'agent-map.json', 'app-baseline.json'],
   schemas: [
     'capability-registry.schema.json', 'asset-manifest.schema.json', 'quality-report.schema.json',
     'routes.schema.json', 'preset.schema.json', 'video-spec.schema.json',

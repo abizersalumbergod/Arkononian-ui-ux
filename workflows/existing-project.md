@@ -33,6 +33,7 @@ Improve, polish or redesign an interface that already works, without breaking it
    - List the working functionality to preserve: critical journeys, routes, forms, integrations, keyboard paths.
    - **Exit check:** a baseline record exists (build/test status, screenshots or NOT_TESTED reason, journey list).
 3. **Understand and audit (stage 2).**
+   - App baseline audit: fill the [app-baseline](../references/app-baseline.md) record from the real code before changing anything (rule 7). A whole-project redesign or rebuild takes every due row; a single task takes the rows the router lists.
    - Production audit (read-only first): follow the Phase 0 recipe in [production-readiness](../references/production-readiness.md) §5. Inventory the real stack, endpoints, tables, jobs, third parties and CI before changing anything, set the tier, run `node <skill-dir>/scripts/baseline-check.mjs --project <dir> --tier <n>` and put the findings in the issue register. Preserve behaviour, design and architecture.
    - Read [visual-critique](../references/visual-critique.md) and critique the before-screenshots: hierarchy, spacing, type, colour, states, consistency. Assign severities.
    - Read [accessibility](../references/accessibility.md): run axe results from step 2 plus manual keyboard, focus-visible and contrast checks on the critical journeys.
@@ -67,6 +68,7 @@ Improve, polish or redesign an interface that already works, without breaking it
    - Re-run the step 3 audits and compare counts and severities.
    - **Exit check:** a before/after table per page: findings fixed, findings remaining, new findings.
 10. **Validate and repair (stage 10).**
+   - App baseline checks: run the check in each [app-baseline](../references/app-baseline.md) row in scope. Offer the gaps outside the scope as a list sorted by risk.
    - Production checks: run `node <skill-dir>/scripts/baseline-check.mjs --project <dir> --tier <n> [--built <build-dir>]`, the dependency audit and a secret scan, check headers with `curl -sI` on the preview, run the authorisation and validation tests and, from T2, the load test at expected peak ([load-and-qa-testing](../references/load-and-qa-testing.md)) against an authorised target only. Fix failures at the root; a missing tool is NOT_TESTED, not a pass.
     - Craft modules: [lean-code](../references/lean-code.md) for a whole-repo quality report that changes nothing, [review-and-handoff](../references/review-and-handoff.md) on the diff, [seo-and-discoverability](../references/seo-and-discoverability.md) when the site is public; when the user wants structure improved, offer the architecture scan in [codebase-design](../references/codebase-design.md), refactor only the candidate they pick, and keep the preserved-journey tests green.
     - Run gates B-H per [quality-gates](../references/quality-gates.md). A regression in a preserved journey is critical. Fix and re-run; never lower a threshold or delete a failing test to pass.
@@ -82,7 +84,7 @@ Improve, polish or redesign an interface that already works, without breaking it
 - Route: [frontend-architecture](../references/frontend-architecture.md), [visual-critique](../references/visual-critique.md), [design-intelligence](../references/design-intelligence.md), [accessibility](../references/accessibility.md), [performance](../references/performance.md), [visual-testing](../references/visual-testing.md).
 - Plus the secondary route's modules and any modifiers the router returns (for example [design-tokens](../references/design-tokens.md) for theming, [motion-engineering](../references/motion-engineering.md) for animation, [troubleshooting](../references/troubleshooting.md) for failing builds).
 - Delegate skills, only if installed ([skill-delegation](../references/skill-delegation.md)): `impeccable`, `design:design-critique`, `design-taste-frontend`, `emil-design-eng`. Modules ([craft-library](../references/craft-library.md)): lean-code, review-and-handoff, codebase-design, seo-and-discoverability, prose-humanizing.
-- Production: [production-readiness](../references/production-readiness.md) for every site or app build; add [security-hardening](../references/security-hardening.md), [api-protection](../references/api-protection.md), [database-integrity](../references/database-integrity.md), [backend-performance](../references/backend-performance.md), [scalability-and-reliability](../references/scalability-and-reliability.md), [devsecops-and-deployment](../references/devsecops-and-deployment.md), [observability-and-alerting](../references/observability-and-alerting.md), [load-and-qa-testing](../references/load-and-qa-testing.md) and [privacy-and-compliance](../references/privacy-and-compliance.md) as the tier and the router direct.
+- Production: [app-baseline](../references/app-baseline.md) and [production-readiness](../references/production-readiness.md) for every site or app build; add [security-hardening](../references/security-hardening.md), [api-protection](../references/api-protection.md), [database-integrity](../references/database-integrity.md), [backend-performance](../references/backend-performance.md), [scalability-and-reliability](../references/scalability-and-reliability.md), [devsecops-and-deployment](../references/devsecops-and-deployment.md), [observability-and-alerting](../references/observability-and-alerting.md), [load-and-qa-testing](../references/load-and-qa-testing.md) and [privacy-and-compliance](../references/privacy-and-compliance.md) as the tier and the router direct.
 
 ## Approvals needed
 
@@ -100,6 +102,7 @@ Improve, polish or redesign an interface that already works, without breaking it
 - Gate E: no lab metric worse than baseline beyond noise (default tolerance 10% — adjust per product), labelled lab.
 - Gate F PASS across 375, 768, 1280, 1920 px and 320 px reflow; Gate G PASS or NOT_APPLICABLE; Gate H PASS with no new console errors.
 - Pre-existing failures are listed separately, not counted as fixed or hidden.
+- Every [app-baseline](../references/app-baseline.md) row in the agreed scope has a decision; the other gaps are reported, not silently skipped.
 - The risk tier is recorded; every applicable row of the readiness checklist has evidence or a reason ([production-readiness](../references/production-readiness.md) §4); `baseline-check` reports no failures.
 
 ## Report

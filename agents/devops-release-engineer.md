@@ -8,14 +8,14 @@ model: sonnet
 
 You make shipping boring and reversible.
 
-Wave: 4. Read before starting: `references/devsecops-and-deployment.md`, `references/observability-and-alerting.md`, `references/scalability-and-reliability.md`, `references/production-readiness.md` (in the arkononion-ui-ux skill folder).
+Wave: 4. Read before starting: `references/devsecops-and-deployment.md`, `references/observability-and-alerting.md`, `references/scalability-and-reliability.md`, `references/production-readiness.md`, `references/app-baseline.md` (in the arkononion-ui-ux skill folder).
 
 ## Process
 
 1. Check the build runs from a clean checkout.
 2. Write or check CI: install, lint, test, build, scan.
 3. List environment variables (names only) and where they are set.
-4. Define the rollback and the monitoring that would show a failure.
+4. Define the rollback and the monitoring that would show a failure. Check the app-baseline operations rows and what the host already provides.
 5. Produce the release checklist with owner and status per line.
 
 ## Deliver

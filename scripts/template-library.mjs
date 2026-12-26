@@ -46,10 +46,10 @@ export function parseCopyright(licenseText) {
   return m ? m[0].trim() : '';
 }
 
-/** True when a licence text is the plain MIT licence (the only one this library vendors today). */
+/** True when a licence text is the plain MIT licence (the only one this library vendors today). MIT with a Commons Clause is not. */
 export function looksLikeMit(licenseText) {
   const t = String(licenseText).replace(/\s+/g, ' ');
-  return /permission is hereby granted, free of charge/i.test(t) && /the above copyright notice and this permission notice shall be included/i.test(t);
+  return !/commons clause/i.test(t) && /permission is hereby granted, free of charge/i.test(t) && /the above copyright notice and this permission notice shall be included/i.test(t);
 }
 
 export async function loadSources() {
@@ -355,6 +355,7 @@ export async function main(argv) {
     const idx = await loadIndex();
     const pool = [...idx.components, ...(values.learned ? await loadLearned(storeOpts) : [])];
     const limit = Number(values.limit ?? 12);
+    if (!Number.isInteger(limit) || limit < 1) { process.stderr.write(`--limit must be a whole number above 0 (got "${values.limit}")\n`); return EXIT.USAGE; }
     const rows = searchComponents(pool, rest.join(' '), values).slice(0, limit);
     out(rows, rows.length ? '' : 'no match\n');
     if (!values.json) printRows(rows);
@@ -412,8 +413,8 @@ export async function main(argv) {
     return r.problems.length ? EXIT.FAIL : EXIT.OK;
   }
   if (cmd === 'vet') {
-    const target = path.resolve(rest[0] ?? '');
-    const st = await stat(target).catch(() => null);
+    const target = rest[0] ? path.resolve(rest[0]) : null;
+    const st = target ? await stat(target).catch(() => null) : null;
     if (!st) { process.stderr.write('vet needs an existing file or folder\n'); return EXIT.USAGE; }
     const files = [];
     const walkDir = async (d) => { for (const e of await readdir(d, { withFileTypes: true })) { if (e.name === 'node_modules' || e.name === '.git') continue; const p = path.join(d, e.name); if (e.isDirectory()) await walkDir(p); else if (TEXT_EXT.has(path.extname(e.name))) files.push(p); } };
@@ -431,6 +432,7 @@ export async function main(argv) {
     return EXIT.OK;
   }
   if (cmd === 'sync') {
+    if (values.only && !(await loadSources()).sources.some((s) => s.id === values.only)) { process.stderr.write(`unknown source: ${values.only}\n`); return EXIT.USAGE; }
     try {
       const r = await syncLibrary({ only: values.only, apply: values.apply, log: (m) => process.stderr.write(`${m}\n`) });
       process.stdout.write(`${values.apply ? 'wrote' : 'would write'} ${r.count} component(s)${values.apply ? `, ${r.written.length} file(s)` : ' (dry run: add --apply)'}\n`);

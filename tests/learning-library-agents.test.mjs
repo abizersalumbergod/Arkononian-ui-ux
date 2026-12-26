@@ -2,19 +2,22 @@
 // Every test uses a temporary folder; nothing touches the real memory store or the network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { vetText, isBlocked, summarize, sha256Text } from '../scripts/lib/vet.mjs';
-import { redact, fingerprint, readJsonl } from '../scripts/lib/memory-store.mjs';
+import { redact, fingerprint, readJsonl, readJsonSafe, rewriteJsonl, slugify } from '../scripts/lib/memory-store.mjs';
 import { extractDeps, extractAliasImports, looksLikeMit, searchComponents, loadIndex, verifyLibrary } from '../scripts/template-library.mjs';
 import { openStore, logMistake, logPreference, logBuild, promoteRules, recall, ingestReport, CATEGORIES } from '../scripts/learn.mjs';
-import { analyzeDesign, contrast } from '../scripts/lib/design-analyze.mjs';
-import { robotsAllows, designRead, compareReads } from '../scripts/design-read.mjs';
+import { isInside } from '../scripts/lib/fsutil.mjs';
+import { analyzeDesign, contrast, cssColorToHex } from '../scripts/lib/design-analyze.mjs';
+import { robotsAllows, fetchSite, designRead, compareReads } from '../scripts/design-read.mjs';
 import { htmlBlocks, promoteProject } from '../scripts/lib/promote.mjs';
-import { checkRoster, planBuild, ownershipConflicts } from '../scripts/agents.mjs';
-import { scanSkill } from '../scripts/skill-intake.mjs';
+import { NEEDS, checkRoster, planBuild, ownershipConflicts } from '../scripts/agents.mjs';
+import { scanSkill, detectLicense } from '../scripts/skill-intake.mjs';
 import { newLedger, addClaim, addQuestion, resolveQuestion, checkLedger } from '../scripts/re-ledger.mjs';
 
 const tmp = (name) => mkdtemp(path.join(os.tmpdir(), `arkon-${name}-`));
@@ -200,4 +203,152 @@ test('evidence ledger rejects unsupported claims and accepts a supported one', (
   const c = addClaim(good, { class: 'observed', claim: 'Body font is Inter', evidence: 'design-read typography.families; screenshot 1280', area: 'design' });
   resolveQuestion(good, gq.id, 'answered', [c.id]);
   assert.deepEqual(checkLedger(good).problems, []);
+});
+
+// ---- 0.5.0 regressions: one test per bug found in the 0.5.0 scan ----
+
+test('licence detection: Commons Clause blocks, LICENSE-MIT is found, the nearest file decides', () => {
+  const mit = 'MIT License\nPermission is hereby granted, free of charge, to any person.\nThe above copyright notice and this permission notice shall be included in all copies.\n';
+  const clause = detectLicense([{ path: 'LICENSE', text: `"Commons Clause" License Condition v1.0\n${mit}` }]);
+  assert.equal(clause.allowed, false);
+  assert.match(clause.id, /Commons Clause/);
+  assert.equal(looksLikeMit(`Commons Clause\n${mit}`), false);
+  assert.equal(detectLicense([{ path: 'LICENSE-MIT', text: mit }]).id, 'MIT');
+  assert.equal(detectLicense([{ path: 'vendor/x/LICENSE', text: mit }, { path: 'LICENSE', text: 'GNU General Public License version 3' }]).allowed, false);
+  assert.equal(detectLicense([{ path: 'LICENSE-APACHE', text: 'Apache License\nVersion 2.0' }, { path: 'LICENSE-MIT', text: mit }]).allowed, true);
+});
+
+test('CSS colours: only values that can be measured become hex', () => {
+  assert.equal(cssColorToHex('#fff'), '#ffffff');
+  assert.equal(cssColorToHex('white'), '#ffffff');
+  assert.equal(cssColorToHex('rgb(11, 11, 16)'), '#0b0b10');
+  for (const v of ['', 'transparent', 'inherit', 'rebeccapurple', 'linear-gradient(#fff, #000)', 'var(--x)', 'rgba(0, 0, 0, 0.1)', '#00000010']) assert.equal(cssColorToHex(v), null, v);
+  const roles = (css) => analyzeDesign([{ path: 'a.css', text: css }], { kind: 'html' }).colors.roles;
+  assert.equal(roles('body{background:white;color:rgb(17,17,17)}').background, '#ffffff');
+  assert.equal(roles(':root{--a:var(--b);--b:#101010}body{background:var(--a);color:#fff}').background, '#101010');
+});
+
+test('design analyzer keeps the package name of a scoped dependency', () => {
+  const read = analyzeDesign([{ path: 'src/components/Menu.tsx', text: "import * as D from '@radix-ui/react-dialog';\nimport { motion } from 'motion/react';\nexport function Menu() { return <div className=\"flex\">x</div>; }\n" }], { kind: 'project' });
+  const text = JSON.stringify(read.components);
+  assert.ok(text.includes('@radix-ui/react-dialog'), text);
+  assert.ok(!text.includes('"@radix-ui"') && text.includes('"motion"'), text);
+});
+
+test('robots.txt: blank lines and comments do not end a group, empty agent names match nobody', () => {
+  assert.equal(robotsAllows('User-agent: *\n\n# private area\nDisallow: /private\n', '/private/x'), false);
+  assert.equal(robotsAllows('User-agent:\nDisallow: /\n', '/x'), true);
+});
+
+test('site reader asks robots.txt again after a redirect and treats a server error as "not now"', async () => {
+  const { createServer } = await import('node:http');
+  const seen = [];
+  const listen = (handler) => new Promise((resolve) => { const s = createServer(handler); s.listen(0, '127.0.0.1', () => resolve(s)); });
+  const origin = (s) => `http://127.0.0.1:${s.address().port}`;
+  const target = await listen((req, res) => {
+    seen.push(req.url);
+    if (req.url === '/robots.txt') { res.end('User-agent: *\nDisallow: /secret\n'); return; }
+    if (req.url === '/dir/app.css') { res.setHeader('content-type', 'text/css'); res.end('body{background:#123456}'); return; }
+    res.setHeader('content-type', 'text/html'); res.end('<html><head><link rel="stylesheet" href="app.css"></head><body><h1>Hi</h1></body></html>');
+  });
+  const start = await listen((req, res) => {
+    if (req.url === '/robots.txt') { res.statusCode = 404; res.end(); return; }
+    res.statusCode = 302; res.setHeader('location', `${origin(target)}${req.url === '/a' ? '/secret' : '/dir/page'}`); res.end();
+  });
+  const down = await listen((req, res) => { res.statusCode = 503; res.end(); });
+  try {
+    assert.equal((await fetchSite(`${origin(start)}/a`)).blocked, 'robots');
+    assert.ok(!seen.includes('/secret'), 'the disallowed page was never requested');
+    const ok = await fetchSite(`${origin(start)}/b`);
+    assert.equal(ok.meta.url, `${origin(target)}/dir/page`);
+    assert.ok(ok.files.some((f) => f.text.includes('#123456')), 'stylesheets resolve against the final address');
+    assert.equal((await fetchSite(`${origin(down)}/`)).blocked, 'robots-unavailable');
+  } finally { for (const s of [target, start, down]) { s.closeAllConnections?.(); s.close(); } }
+});
+
+test('learning loop: rules stay current, a forgotten rule stays forgotten, tiers are validated', async () => {
+  const dir = await tmp('learn2');
+  try {
+    const store = openStore({ scope: 'user', env: { ARKONONION_HOME: dir } });
+    const slip = () => logMistake(store, { category: CATEGORIES[0], summary: 'Submit button does nothing', severity: 'medium', prevention: 'Click every button once' });
+    for (let i = 0; i < 3; i++) await slip();
+    const { promoted } = await promoteRules(store);
+    assert.equal(promoted.length, 1);
+    await slip();
+    await promoteRules(store);
+    assert.equal((await recall(store, {})).rules[0].seen, 4, 'the count of an existing rule is refreshed');
+    const env = { ...process.env, ARKONONION_HOME: dir };
+    const cli = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/learn.mjs', import.meta.url)), ...args], { encoding: 'utf8', env });
+    assert.equal(cli('forget', promoted[0], '--yes').status, 0);
+    assert.equal((await recall(store, {})).totals.mistakes, 1, 'the mistake is visible again');
+    await slip();
+    assert.equal((await promoteRules(store)).promoted.length, 0, 'it does not come back by itself');
+    assert.notEqual(cli('recall', '--limit', 'many').status, 0);
+    assert.notEqual(cli('promote', '--min-count', 'x').status, 0);
+    for (const tier of [null, '', undefined, 9]) await logBuild(store, { project: 'p', taskType: 'landing-page', outcome: 'shipped', tier });
+    await logBuild(store, { project: 'p', taskType: 'landing-page', outcome: 'shipped', tier: 'T2' });
+    assert.deepEqual((await readJsonl(store.p.builds)).entries.map((b) => b.tier), [null, null, null, null, 2]);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('memory store: other scripts stay distinct, ordinary words survive, broken files are backed up', async () => {
+  assert.notEqual(fingerprint('layout', 'बटन काम नहीं करता'), fingerprint('layout', 'चित्र नहीं दिखता'));
+  assert.notEqual(slugify('東京'), slugify('大阪'));
+  assert.equal(slugify(''), 'untitled');
+  assert.equal(slugify('Demo Site'), 'demo-site');
+  for (const s of ['keyboard: arrow-keys only', 'author: someone-else', 'keyframes: fade-in-up']) assert.equal(redact(s), s);
+  assert.ok(!redact(`api_key: ${'z'.repeat(20)}`).includes('zzzz'));
+  assert.ok(!redact(`authorization: Bearer ${'q'.repeat(20)}`).includes('qqqq'));
+  const dir = await tmp('store');
+  try {
+    const file = path.join(dir, 'rules.json');
+    await writeFile(file, '{ broken');
+    assert.deepEqual(await readJsonSafe(file, { rules: [] }), { rules: [] });
+    const lines = path.join(dir, 'm.jsonl');
+    await writeFile(lines, '{"a":1}\nnot json\n');
+    await rewriteJsonl(lines, [{ a: 1 }]);
+    const backups = (await readdir(dir)).filter((f) => f.includes('.corrupt-'));
+    assert.equal(backups.length, 2, backups.join(', '));
+    assert.ok((await readFile(path.join(dir, backups.find((f) => f.startsWith('m.'))), 'utf8')).includes('not json'));
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('promoting a site again removes component files that are gone', async () => {
+  const proj = await tmp('proj2');
+  const home = await tmp('home2');
+  try {
+    const comp = (n) => path.join(proj, 'src', 'components', `${n}.tsx`);
+    await mkdir(path.dirname(comp('A')), { recursive: true });
+    for (const n of ['OldCard', 'NewCard']) await writeFile(comp(n), `export function ${n}() { return <div className="flex px-4 py-2 bg-white">x</div>; }\n`);
+    const run = () => promoteProject({ projectDir: proj, name: 'Demo', storeDir: home, apply: true });
+    await run();
+    await rm(comp('OldCard'));
+    await run();
+    const files = [];
+    const walk = async (d) => { for (const e of await readdir(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) await walk(p); else files.push(e.name); } };
+    await walk(path.join(home, 'templates'));
+    assert.ok(files.includes('NewCard.tsx') && !files.includes('OldCard.tsx'), files.join(', '));
+  } finally { await rm(proj, { recursive: true, force: true }); await rm(home, { recursive: true, force: true }); }
+});
+
+test('agent needs match whole words only', () => {
+  for (const text of ['a rapid capital growth story', 'an observer leads nowhere special', 'crank it up']) {
+    const hit = Object.entries(NEEDS).filter(([, n]) => n.words?.test(text)).map(([k]) => k);
+    assert.ok(!hit.some((k) => /back|api|seo/i.test(k)), `${text}: ${hit.join(', ')}`);
+  }
+});
+
+test('command lines refuse unknown names and bad numbers instead of ignoring them', () => {
+  const run = (script, ...args) => spawnSync(process.execPath, [fileURLToPath(new URL(`../scripts/${script}`, import.meta.url)), ...args], { encoding: 'utf8' }).status;
+  assert.equal(run('agents.mjs', 'plan', '--task', 'x', '--needs', 'nonsense'), 64);
+  assert.equal(run('agents.mjs', 'install', '--to', 'x', '--only', 'nobody'), 64);
+  assert.equal(run('template-library.mjs', 'vet'), 64);
+  assert.equal(run('template-library.mjs', 'search', 'button', '--limit', 'x'), 64);
+  assert.equal(run('design-read.mjs', '--project', '.', '--max-files', 'x'), 64);
+});
+
+test('isInside accepts a child whose name starts with two dots', () => {
+  assert.equal(isInside('/a', '/a/..foo'), true);
+  assert.equal(isInside('/a', '/b'), false);
+  assert.equal(isInside('/a/b', '/a'), false);
 });

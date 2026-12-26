@@ -40,7 +40,7 @@ node --test "tests/*.test.mjs"
 
 **Purpose.** Records what this machine can really do, with evidence, as JSON that conforms to `schemas/capability-registry.schema.json` (object form: `generatedAt`, `platform`, `entries[]`, `skills`, `project`, `notes`). Read-only and offline.
 
-- **CLIs and runtimes:** node, npm, pnpm, yarn, bun, python, python3, git, gh, ffmpeg, ffprobe, blender, magick, playwright, lighthouse, vercel. Each is located with `where` (Windows, restricted to PATH) or `which` (POSIX), falling back to a PATH scan. Then its version flag runs with a 5 s timeout. Status: found + version = `available-verified`. Found but the version probe failed = `available-untested`. Not found = `unavailable`. Windows `.cmd` shims run through `cmd.exe` with a validated, quoted path and constant flags only.
+- **CLIs and runtimes:** node, npm, pnpm, yarn, bun, python, python3, git, gh, ffmpeg, ffprobe, blender, magick, playwright, lighthouse, vercel. Each is located by scanning the PATH folders (Windows) or with `which` (POSIX, falling back to the same scan). Then its version flag runs with a 5 s timeout, four commands at a time. Status: found + version = `available-verified`. Found but the version probe failed = `available-untested`. Not found = `unavailable`. Windows `.cmd` shims run through `cmd.exe` with a validated, quoted path and constant flags only.
 - **Browsers:** Chrome and Edge at known install paths. On Windows the version comes from the versioned folder next to the executable, so the browser is never launched. Playwright browser downloads come from `%LOCALAPPDATA%/ms-playwright`, `~/Library/Caches/ms-playwright`, `~/.cache/ms-playwright` or `$PLAYWRIGHT_BROWSERS_PATH`. These are `available-untested` until visual-check runs.
 - **MCP servers and generators:** always `unknown` until probed with the current host's tool-discovery interface. A script cannot see session tools. Treat generators as paid until verified otherwise.
 - **Skills (names only):** `~/.claude/skills`, `~/.agents/skills`, `$CODEX_HOME/skills` (or `~/.codex/skills`), project `.claude/skills` and `.agents/skills`, plus supported Claude plugin caches. Only the presence of `SKILL.md` is checked. No file contents are read.
@@ -69,6 +69,8 @@ Tests: `tests/capability-detection.test.mjs`.
 ## route.mjs
 
 **Purpose.** Deterministically routes a request using the weighted patterns in `routing/routes.json` (build spec section 6). It returns the primary and secondary routes, workflows, reference modules, delegate skills ("use if installed"), presets, approval checkpoints (publish/deploy, paid generation, destructive actions, external messages, uploads, spend) and `untrusted-instruction-detected` warnings. Credentials in the input are redacted from the echoed text. Offline.
+
+It also decides how the app baseline applies. `scope` is `project`, `single-task` or `design-task`; `baseline.apply` is `all` for a project (every item in `routing/app-baseline.json`, whatever the route), `touched` with an `items` list for a task, or `none` with a `reason`.
 
 ```text
 node scripts/route.mjs [--pretty] [--routes <file>] [--] "request text"
@@ -131,18 +133,19 @@ Exports: `validateSkill(root, options)`, `checkSkillFrontmatter(text)`, `formatC
 **Purpose (Gate A, no drift).** Regenerates the derived documents so they never drift from their sources:
 
 - `references/capability-registry.md` from `references/capability-registry.json`
+- the tables in `references/app-baseline.md`, between its two `BASELINE` markers, from `routing/app-baseline.json` (the text around them is written by hand)
 - `MASTER_INSTRUCTIONS.md` from three sources: the SKILL.md body, the `## Decision rules` section of every module, and the `## Steps` section of every workflow
 
 Headings inside fenced code blocks are ignored when the script extracts sections. Relative links are rewritten to resolve from the skill root. When it writes, it overwrites the generated files. That is its job: those files are never edited by hand.
 
 ```text
-node scripts/build-docs.mjs [--root <skill-dir>] [--only registry|master] [--check]
+node scripts/build-docs.mjs [--root <skill-dir>] [--only registry|baseline|master] [--check]
 ```
 
 | Flag | Meaning |
 |---|---|
 | `--root <dir>` | Skill directory (default: the parent of `scripts/`). |
-| `--only <name>` | Generate only `registry` or `master`. |
+| `--only <name>` | Generate only `registry`, `baseline` or `master`. |
 | `--check` | Write nothing. Exit 1 if a generated file is missing or stale. |
 
 Exit codes: `0` written, or up to date with `--check` · `1` stale or missing with `--check`, or a source error · `2` bad arguments.
@@ -152,7 +155,7 @@ node scripts/build-docs.mjs          # after editing capability-registry.json or
 node scripts/build-docs.mjs --check  # in CI or before release
 ```
 
-Exports: `extractSection(markdown, heading)`, `renderRegistry(root)`, `renderMaster(root)`. Tests: `tests/build-docs.test.mjs`.
+Exports: `extractSection(markdown, heading)`, `renderRegistry(root)`, `renderBaseline(root)`, `renderMaster(root)`. Tests: `tests/build-docs.test.mjs`.
 
 ## asset-validation.mjs
 

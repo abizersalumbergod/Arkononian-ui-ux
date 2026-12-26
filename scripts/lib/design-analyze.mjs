@@ -27,6 +27,27 @@ function hslToHex(h, s, l) {
   const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255);
 }
+/**
+ * First plain colour of a CSS value as #rrggbb, or null when there is none to measure (gradients,
+ * unresolved var(), named colours other than black and white, mostly transparent colours).
+ */
+export function cssColorToHex(value) {
+  const v = String(value ?? '').trim().toLowerCase();
+  if (!v || /gradient\(|var\(/.test(v)) return null;
+  const hex = v.match(/^#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/);
+  if (hex) {
+    const s = hex[1].length <= 4 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
+    return s.length === 8 && parseInt(s.slice(6), 16) < 128 ? null : normalizeHex(hex[0]);
+  }
+  const alpha = v.match(/^(?:rgb|hsl)a?\([^)]*?(?:\/\s*|,[^,]*,[^,]*,\s*)([\d.]+)(%?)\s*\)/);
+  if (alpha && Number(alpha[1]) / (alpha[2] ? 100 : 1) < 0.5) return null;
+  const rgb = v.match(new RegExp(`^${RGB_RE.source}`, 'i'));
+  if (rgb) return rgbToHex(+rgb[1], +rgb[2], +rgb[3]);
+  const hsl = v.match(new RegExp(`^${HSL_RE.source}`, 'i'));
+  if (hsl) return hslToHex(+hsl[1], +hsl[2], +hsl[3]);
+  const named = v.match(/^(white|black)\b/);
+  return named ? { white: '#ffffff', black: '#000000' }[named[1]] : null;
+}
 export function hexToRgb(hex) {
   const s = normalizeHex(hex).slice(1);
   return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
@@ -222,7 +243,7 @@ export function analyzeDesign(files, ctx = {}) {
     if (isCodeFile(p) && /(^|\/)(components?|ui|blocks|sections|widgets|partials|layouts?)\//i.test(p) && !/\.(test|spec|stories)\./i.test(p)) {
       const base = p.split('/').pop().replace(/\.[^.]+$/, '');
       const kind = (COMPONENT_KINDS.find(([, re]) => re.test(base)) ?? [])[0] ?? 'other';
-      const deps = [...new Set([...text.matchAll(/from\s+['"]([^'".@/][^'"]*|@[^'"/]+\/[^'"/]+)/g)].map((m) => m[1].split('/')[0]))].filter((d) => d !== 'react').slice(0, 8);
+      const deps = [...new Set([...text.matchAll(/from\s+['"]([^'".@/][^'"]*|@[^'"/]+\/[^'"/]+)/g)].map((m) => m[1].split('/').slice(0, m[1].startsWith('@') ? 2 : 1).join('/')))].filter((d) => d !== 'react').slice(0, 8);
       if (components.length < 400) components.push({ name: base, kind, file: p, lines: text.split('\n').length, bytes: file.text.length, deps });
     }
   }
@@ -248,9 +269,8 @@ export function analyzeDesign(files, ctx = {}) {
     for (const f of files) {
       for (const m of f.text.matchAll(re)) {
         let v = m[1].trim();
-        const ref = v.match(/^var\(\s*(--[a-z0-9_-]+)/i);
-        if (ref) v = cssVars[ref[1]] ?? '';
-        const hex = normalizeHex(v);
+        for (let i = 0; i < 5 && /var\(/.test(v); i++) v = v.replace(/var\(\s*(--[a-z0-9_-]+)\s*(?:,\s*([^()]*))?\)/gi, (all, name, fallback) => cssVars[name] ?? fallback ?? all);
+        const hex = cssColorToHex(v);
         if (hex) return hex;
       }
     }

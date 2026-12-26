@@ -5,7 +5,11 @@
 // patterns (each trigger counts once), picks the primary route (highest score >= 1, ties go
 // to the earlier route) and the secondary routes (score >= min(2, max(1, 0.5 x primary))), then
 // adds the always-on modules, keyword modifiers, approval checkpoints and warnings. Falls back to
-// the table's fallback route (new-product) when nothing matches. Offline, zero dependencies.
+// the table's fallback route (new-product) when nothing matches.
+//
+// It also decides the scope. A project carries the whole app baseline (routing/app-baseline.json);
+// a single task or a design task carries only the baseline items its words touch.
+// Offline, zero dependencies.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -47,6 +51,41 @@ export function loadRoutes(file = ROUTES_FILE) {
   } catch (e) {
     throw routesError(`invalid JSON in routes file ${file}: ${e.message}`);
   }
+}
+
+const baselineCache = new Map();
+
+/**
+ * Read and check the app baseline named by routes.json "scope.baseline". Cached per file.
+ * @param {string} [file] Path relative to the package root, or absolute.
+ */
+export function loadBaseline(file = 'routing/app-baseline.json') {
+  const abs = path.resolve(PACKAGE_ROOT, file);
+  const cached = baselineCache.get(abs);
+  if (cached) return cached;
+  let data;
+  try {
+    data = JSON.parse(readFileSync(abs, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    throw routesError(`cannot read the app baseline ${abs}: ${e.message}`);
+  }
+  if (!Array.isArray(data?.items) || data.items.length === 0) throw routesError(`app baseline ${abs}: "items" must be a non-empty array`);
+  const ids = new Set();
+  const items = data.items.map((it, i) => {
+    if (!it || typeof it.id !== 'string' || typeof it.title !== 'string' || typeof it.module !== 'string') throw routesError(`app baseline items[${i}]: needs "id", "title" and "module"`);
+    if (ids.has(it.id)) throw routesError(`app baseline items[${i}]: duplicate id "${it.id}"`);
+    ids.add(it.id);
+    if (!data.when?.[it.when]) throw routesError(`app baseline ${it.id}: unknown "when" value "${it.when}"`);
+    try {
+      return { id: it.id, title: it.title, when: it.when, module: modulePath(it.module), patterns: (it.patterns ?? []).map((p) => new RegExp(p, 'i')) };
+    } catch (e) {
+      throw routesError(`app baseline ${it.id}: invalid regular expression: ${e.message}`);
+    }
+  });
+  for (const id of data.taskDefaults ?? []) if (!ids.has(id)) throw routesError(`app baseline taskDefaults: unknown id "${id}"`);
+  const baseline = { items, taskDefaults: data.taskDefaults ?? [], projectModules: (data.projectModules ?? []).map(modulePath) };
+  baselineCache.set(abs, baseline);
+  return baseline;
 }
 
 let defaultTable = null;
@@ -144,7 +183,26 @@ export function compileRoutes(table) {
     };
   }
 
+  let scope = null;
+  if (table.scope) {
+    const s = table.scope;
+    const res = (name) => list(s[name]).map((p, i) => regex(p, `scope.${name}[${i}]`));
+    for (const name of ['designRoutes', 'mediaRoutes']) {
+      for (const id of list(s[name])) if (!byId.has(id)) throw routesError(`scope.${name}: route "${id}" is not defined in routes[]`);
+    }
+    scope = {
+      default: s.default ?? 'project',
+      designRoutes: new Set(list(s.designRoutes)),
+      mediaRoutes: new Set(list(s.mediaRoutes)),
+      project: res('projectPatterns'),
+      task: res('taskPatterns'),
+      design: res('designPatterns'),
+      baseline: loadBaseline(s.baseline),
+    };
+  }
+
   const compiled = {
+    scope,
     always: list(table.always).map(modulePath),
     routes,
     byId,
@@ -196,10 +254,40 @@ export function redactSecrets(text) {
 const uniq = (values) => [...new Set(values.filter(Boolean))];
 
 /**
+ * Decide the scope of a request and the part of the app baseline that applies to it.
+ * Order: whole-project wording, then the route (media and design routes), then task wording
+ * (a design task when it is about looks), then the default (project), so doubt means the full list.
+ */
+function decideScope(subject, primaryId, scope) {
+  if (!scope) return { scope: 'project', baseline: { apply: 'none', reason: 'the routes table has no scope block' }, modules: [] };
+  const hit = (list) => list.some((re) => re.test(subject));
+  let kind;
+  if (hit(scope.project)) kind = 'project';
+  else if (scope.mediaRoutes.has(primaryId)) {
+    return { scope: 'design-task', baseline: { apply: 'none', reason: 'media work without a site or app build' }, modules: [] };
+  } else if (scope.designRoutes.has(primaryId)) kind = 'design-task';
+  else if (hit(scope.task)) kind = hit(scope.design) ? 'design-task' : 'single-task';
+  else kind = scope.default;
+
+  const { items, taskDefaults, projectModules } = scope.baseline;
+  if (kind === 'project') {
+    const due = {};
+    for (const it of items) (due[it.when] ??= []).push(it.id);
+    return { scope: kind, baseline: { apply: 'all', count: items.length, due }, modules: projectModules };
+  }
+  const touched = new Set(items.filter((it) => hit(it.patterns)).map((it) => it.id));
+  // Anything visible also carries the interface defaults (responsive, keyboard, no layout shift).
+  if (kind === 'design-task' || [...touched].some((id) => id.startsWith('UX-'))) for (const id of taskDefaults) touched.add(id);
+  const picked = items.filter((it) => touched.has(it.id)).map(({ id, title, when, module }) => ({ id, title, when, module }));
+  if (picked.length === 0) return { scope: kind, baseline: { apply: 'none', reason: 'no baseline item is touched by this task' }, modules: [] };
+  return { scope: kind, baseline: { apply: 'touched', count: picked.length, items: picked }, modules: ['references/app-baseline.md'] };
+}
+
+/**
  * Route a request.
  * @param {string} text Request text (empty or missing routes to the fallback).
  * @param {object} [routesJson] Parsed routes table; defaults to routing/routes.json.
- * @returns {{input: string, primary: string, secondary: string[], workflows: string[],
+ * @returns {{input: string, scope: string, baseline: object, primary: string, secondary: string[], workflows: string[],
  *   modules: string[], delegateSkills: string[], presets: string[], approvals: string[],
  *   warnings: string[], modifiers: string[], scores: Record<string, number>, notes: string[]}}
  */
@@ -235,7 +323,10 @@ export function route(text, routesJson) {
   if (secretFound) warnings.push(SECRET_WARNING);
 
   const chosen = [primary, ...secondary];
+  const { scope, baseline, modules: baselineModules } = decideScope(subject, primary.id, table.scope);
   const notes = [
+    ...(baseline.apply === 'all' ? ['baseline: build every item of references/app-baseline.md as priority work and record a decision for each (BUILT, HOST PROVIDES, PREPARED, NOT APPLICABLE)'] : []),
+    ...(baseline.apply === 'touched' ? ['baseline: apply the listed items to the code this task changes; if a whole site or app is in fact being built, apply all of them'] : []),
     ...approvals.map((a) => `approval ${a.id}: ${a.note}`.trim()),
     ...warnings.map((w) => `warning ${w.id}: ${w.note}`.trim()),
     ...modifiers.filter((m) => m.note).map((m) => `modifier ${m.id}: ${m.note}`),
@@ -247,11 +338,14 @@ export function route(text, routesJson) {
 
   return {
     input: subject.length > ECHO_CHARS ? `${subject.slice(0, ECHO_CHARS)}…` : subject,
+    scope,
+    baseline,
     primary: primary.id,
     secondary: secondary.map((r) => r.id),
     workflows: uniq(chosen.map((r) => r.workflow)),
     modules: uniq([
       ...table.always,
+      ...baselineModules,
       ...chosen.flatMap((r) => r.modules),
       ...modifiers.flatMap((m) => m.modules),
       ...approvals.flatMap((a) => a.modules),
@@ -275,8 +369,12 @@ delegate skills ("use if installed"), approval checkpoints and warnings using th
 weighted patterns in routing/routes.json. Deterministic and offline.
 
 Output (JSON): input (whitespace-normalised, credentials redacted, first 1000 chars),
-primary, secondary[], workflows[], modules[], delegateSkills[], presets[], approvals[],
+scope (project | single-task | design-task), baseline{}, primary, secondary[], workflows[], modules[], delegateSkills[], presets[], approvals[],
 warnings[], modifiers[], scores{}, notes[].
+
+Scope and baseline: a project gets baseline.apply "all" (every item of
+references/app-baseline.md, listed in baseline.due by when it becomes due). A single
+task or design task gets "touched" with only the items its words match, or "none".
 
 Options:
   --pretty          Pretty-print the JSON.

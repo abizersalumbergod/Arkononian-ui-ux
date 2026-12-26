@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { isMainModule } from './lib/fsutil.mjs';
 import {
-  appendJsonl, fingerprint, newId, readJsonSafe, readJsonl, redact, redactDeep, resolveStoreDir, rewriteJsonl, storePaths, writeJson,
+  appendJsonl, fingerprint, newId, readJsonSafe, readJsonl, redact, redactDeep, removeCorrupt, resolveStoreDir, rewriteJsonl, storePaths, writeJson,
 } from './lib/memory-store.mjs';
 
 export const EXIT = Object.freeze({ OK: 0, FAIL: 1, USAGE: 64 });
@@ -33,7 +33,28 @@ export function openStore(options = {}) {
   return { dir, p: storePaths(dir) };
 }
 
-const words = (s) => new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3));
+/** Words that carry meaning: four letters or more in Latin script, two or more in scripts that pack more into a character. */
+const words = (s) => new Set(String(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' ').split(/\s+/).filter((w) => w.length > 3 || (w.length > 1 && /[^\u0000-\u024f]/.test(w))));
+
+/** rules.json, always in a usable shape. */
+async function readRules(store) {
+  const file = await readJsonSafe(store.p.rules, null);
+  return { ...(file && typeof file === 'object' ? file : {}), version: 1, rules: Array.isArray(file?.rules) ? file.rules : [] };
+}
+
+/** A whole number from a command-line option, or the default when it was not given. */
+function wholeNumber(name, value, fallback) {
+  if (value === undefined) return fallback;
+  const n = Number(value);
+  if (!String(value).trim() || !Number.isInteger(n) || n < 1) throw new UsageError(`--${name} must be a whole number above 0 (got "${value}")`);
+  return n;
+}
+
+/** Risk tier 0-3 from 2, "2" or "T2"; null when it is missing or not a tier. */
+function parseTier(value) {
+  const m = String(value ?? '').trim().match(/^t?([0-3])$/i);
+  return m ? Number(m[1]) : null;
+}
 function overlap(a, b) {
   const A = words(a); const B = words(b);
   if (!A.size || !B.size) return 0;
@@ -123,7 +144,7 @@ export async function logPreference(store, input, now = nowDate()) {
 export async function logBuild(store, input, now = nowDate()) {
   const entry = redactDeep({
     id: newId('bld', now), ts: now.toISOString(), project: clean(input.project, 80) || 'unnamed', taskType: input.taskType || 'unknown',
-    tier: Number.isInteger(Number(input.tier)) ? Number(input.tier) : null, stack: list(input.stack),
+    tier: parseTier(input.tier), stack: list(input.stack),
     outcome: ['shipped', 'partial', 'abandoned'].includes(input.outcome) ? input.outcome : 'partial',
     mistakes: Number(input.mistakes ?? 0) || 0, designRead: input.designRead || null, template: input.template || null, notes: clean(input.notes, 300),
   });
@@ -149,20 +170,32 @@ export async function resolveMistake(store, id, { fix, prevention } = {}) {
  */
 export async function promoteRules(store, { minCount = 3 } = {}, now = nowDate()) {
   const { entries } = await readJsonl(store.p.mistakes);
-  const file = await readJsonSafe(store.p.rules, { version: 1, rules: [] });
+  const file = await readRules(store);
   const promoted = [];
   const needsPrevention = [];
+  let rulesChanged = false;
+  let mistakesChanged = false;
   for (const e of entries) {
-    if (e.status === 'rule') continue;
+    const id = `rule-${e.fingerprint}`;
+    const rule = file.rules.find((r) => r.id === id);
+    if (rule) { // already a rule: keep its count and severity current
+      if (rule.seen !== e.count) { rule.seen = e.count; rulesChanged = true; }
+      if (sevRank(e.severity) > sevRank(rule.severity)) { rule.severity = e.severity; rulesChanged = true; }
+      if (e.status !== 'rule') { e.status = 'rule'; mistakesChanged = true; }
+      continue;
+    }
+    if (e.status === 'rule' || e.ruleForgotten) continue; // a person deleted this rule; it does not come back by itself
     const qualifies = e.count >= minCount || (sevRank(e.severity) >= sevRank('high') && e.status === 'fixed');
     if (!qualifies) continue;
     if (!e.prevention) { needsPrevention.push(e.id); continue; }
-    if (file.rules.some((r) => r.id === `rule-${e.fingerprint}`)) { e.status = 'rule'; continue; }
-    file.rules.push({ id: `rule-${e.fingerprint}`, check: e.prevention, category: e.category, severity: e.severity, taskTypes: e.taskTypes, stack: e.stack, fromMistake: e.id, seen: e.count, promoted: now.toISOString() });
+    file.rules.push({ id, check: e.prevention, category: e.category, severity: e.severity, taskTypes: e.taskTypes, stack: e.stack, fromMistake: e.id, seen: e.count, promoted: now.toISOString() });
     e.status = 'rule';
-    promoted.push(`rule-${e.fingerprint}`);
+    promoted.push(id);
+    rulesChanged = true;
+    mistakesChanged = true;
   }
-  if (promoted.length) { await writeJson(store.p.rules, file); await rewriteJsonl(store.p.mistakes, entries); }
+  if (rulesChanged) await writeJson(store.p.rules, file);
+  if (mistakesChanged) await rewriteJsonl(store.p.mistakes, entries);
   return { promoted, needsPrevention, total: file.rules.length };
 }
 
@@ -173,10 +206,12 @@ export async function recall(store, { taskType, stack, limit = 8 } = {}, now = n
   const mistakes = (await readJsonl(store.p.mistakes)).entries;
   const prefs = (await readJsonl(store.p.preferences)).entries;
   const builds = (await readJsonl(store.p.builds)).entries;
-  const rulesFile = await readJsonSafe(store.p.rules, { rules: [] });
+  const rulesFile = await readRules(store);
+  const isRule = new Set(rulesFile.rules.map((r) => r.id));
+  const covered = (e) => e.status === 'rule' && isRule.has(`rule-${e.fingerprint}`); // hidden only while its rule exists
   const fits = (e) => (!taskType || !e.taskTypes?.length || e.taskTypes.includes(taskType)) && (!stackTokens.length || !e.stack?.length || e.stack.some((s) => stackTokens.includes(s)));
   const rules = rulesFile.rules.filter(fits).sort((a, b) => sevRank(b.severity) - sevRank(a.severity) || b.seen - a.seen).slice(0, 15);
-  const scored = mistakes.filter((e) => e.status !== 'rule').map((e) => {
+  const scored = mistakes.filter((e) => !covered(e)).map((e) => {
     let score = e.count * 2 + sevRank(e.severity) * 1.5;
     if (taskType && e.taskTypes?.includes(taskType)) score += 3;
     if (e.stack?.some((s) => stackTokens.includes(s))) score += 2;
@@ -186,7 +221,7 @@ export async function recall(store, { taskType, stack, limit = 8 } = {}, now = n
   const activePrefs = prefs.filter((p) => p.status === 'active' && p.confidence >= 0.4 && (!p.taskType || !taskType || p.taskType === taskType))
     .map((p) => ({ p, score: p.confidence * (now - new Date(p.lastSeen) < 90 * DAY ? 1 : 0.8) + (p.strength === 'explicit' ? 0.1 : 0) }))
     .sort((a, b) => b.score - a.score).slice(0, 15).map((x) => x.p);
-  return { rules, mistakes: scored, preferences: activePrefs, builds: builds.slice(-3).reverse(), totals: { rules: rulesFile.rules.length, mistakes: mistakes.filter((e) => e.status !== 'rule').length, preferences: prefs.filter((p) => p.status === 'active').length, builds: builds.length } };
+  return { rules, mistakes: scored, preferences: activePrefs, builds: builds.slice(-3).reverse(), totals: { rules: rulesFile.rules.length, mistakes: mistakes.filter((e) => !covered(e)).length, preferences: prefs.filter((p) => p.status === 'active').length, builds: builds.length } };
 }
 
 export function renderRecall(r, { taskType, dir } = {}) {
@@ -301,7 +336,7 @@ export async function main(argv) {
       const rec = await recall(store, {});
       out({ dir: store.dir, exists: existsSync(store.dir), ...rec.totals }, `${store.dir}${existsSync(store.dir) ? '' : '  (not created yet)'}\nrules ${rec.totals.rules}, mistakes ${s.mistakes} (${s.occurrences} occurrences), preferences ${rec.totals.preferences}, builds ${rec.totals.builds}\n`);
     } else if (cmd === 'recall') {
-      const r = await recall(store, { taskType: v.task, stack: v.stack, limit: Number(v.limit ?? 8) });
+      const r = await recall(store, { taskType: v.task, stack: v.stack, limit: wholeNumber('limit', v.limit, 8) });
       out(r, renderRecall(r, { taskType: v.task, dir: store.dir }));
     } else if (cmd === 'log-mistake') {
       const r = await logMistake(store, { category: v.category, summary: v.summary, severity: v.severity, symptom: v.symptom, rootCause: v.cause, fix: v.fix, prevention: v.prevention, taskType: v.task, stack: v.stack, source: v.source, buildId: v.build });
@@ -310,18 +345,20 @@ export async function main(argv) {
       const r = await logPreference(store, { domain: v.domain, statement: v.statement, polarity: v.polarity, strength: v.strength, evidence: v.evidence, taskType: v.task, scope: v.scope });
       out(r, `${r.created ? 'logged' : 'reinforced'}: ${r.entry.id} ${r.entry.polarity} [${r.entry.domain}] ${r.entry.statement} (confidence ${r.entry.confidence})${r.superseded.length ? `; superseded ${r.superseded.join(', ')}` : ''}\n`);
     } else if (cmd === 'log-build') {
+      if (v.tier !== undefined && parseTier(v.tier) === null) throw new UsageError(`--tier must be 0, 1, 2 or 3 (got "${v.tier}")`);
       const r = await logBuild(store, { project: v.project && !v.name ? path.basename(path.resolve(v.project)) : v.name, taskType: v.task, tier: v.tier, stack: v.stack, outcome: v.outcome, mistakes: v.mistakes, designRead: v['design-read'], template: v.template, notes: v.notes });
       out(r, `logged build ${r.entry.id}: ${r.entry.project} (${r.entry.taskType}) ${r.entry.outcome}\n`);
     } else if (cmd === 'ingest') {
       if (!arg) throw new UsageError('ingest needs a report file');
-      const report = JSON.parse((await readFile(path.resolve(arg), 'utf8')).replace(/^\uFEFF/, ''));
+      const text = await readFile(path.resolve(arg), 'utf8').catch((e) => { throw new UsageError(`cannot read ${arg}: ${e.code ?? e.message}`); });
+      const report = JSON.parse(text.replace(/^\uFEFF/, ''));
       const r = await ingestReport(store, report, { taskType: v.task, stack: v.stack, buildId: v.build });
       out(r, `read ${r.read} finding(s); recorded ${r.logged} (${r.newOnes} distinct)\n`);
     } else if (cmd === 'resolve') {
       const e = await resolveMistake(store, arg, { fix: v.fix, prevention: v.prevention });
       out(e, `resolved ${e.id}: ${e.status}\n`);
     } else if (cmd === 'promote-rules') {
-      const r = await promoteRules(store, { minCount: Number(v['min-count'] ?? 3) });
+      const r = await promoteRules(store, { minCount: wholeNumber('min-count', v['min-count'], 3) });
       out(r, `promoted ${r.promoted.length} rule(s); ${r.needsPrevention.length} repeated or severe mistake(s) still need a prevention sentence (use resolve --prevention); ${r.total} rule(s) total\n`);
     } else if (cmd === 'stats') {
       const s = await stats(store);
@@ -331,6 +368,7 @@ export async function main(argv) {
         if (!v.yes) throw new UsageError('forget --all deletes every memory file; add --yes to confirm');
         for (const f of [store.p.mistakes, store.p.preferences, store.p.builds]) await rewriteJsonl(f, []);
         await writeJson(store.p.rules, { version: 1, rules: [] });
+        for (const f of [store.p.mistakes, store.p.preferences, store.p.builds, store.p.rules]) await removeCorrupt(f);
         out({ cleared: true }, 'memory cleared (templates and design reads were left alone)\n');
       } else {
         if (!arg) throw new UsageError('forget needs an id or --all --yes');
@@ -340,9 +378,16 @@ export async function main(argv) {
           const next = entries.filter((e) => e.id !== arg);
           if (next.length !== entries.length) { removed += entries.length - next.length; await rewriteJsonl(f, next); }
         }
-        const rules = await readJsonSafe(store.p.rules, { version: 1, rules: [] });
+        const rules = await readRules(store);
         const keep = rules.rules.filter((r) => r.id !== arg);
-        if (keep.length !== rules.rules.length) { removed += 1; await writeJson(store.p.rules, { ...rules, rules: keep }); }
+        if (keep.length !== rules.rules.length) {
+          removed += 1;
+          await writeJson(store.p.rules, { ...rules, rules: keep });
+          // The mistake behind the rule goes back to the ordinary list and is not promoted again by itself.
+          const { entries } = await readJsonl(store.p.mistakes);
+          const source = entries.find((e) => `rule-${e.fingerprint}` === arg);
+          if (source) { source.status = 'fixed'; source.ruleForgotten = true; await rewriteJsonl(store.p.mistakes, entries); }
+        }
         out({ removed }, removed ? `removed ${removed} entry\n` : `no entry with id ${arg}\n`);
         return removed ? EXIT.OK : EXIT.FAIL;
       }

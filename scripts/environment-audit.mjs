@@ -2,7 +2,7 @@
 // Environment audit for the arkononion-ui-ux skill (build spec section 7).
 // Zero dependencies; Node >= 18 ESM; Windows and POSIX.
 //
-// Detects runtimes and CLIs (where/which + a version probe, 5 s timeout each), Chrome/Edge at
+// Detects runtimes and CLIs (PATH scan or which + a version probe, 5 s timeout each, four at a time), Chrome/Edge at
 // known install paths, Playwright browser downloads, installed skills (directory names only) and a
 // project profile from package.json + lockfiles. Output conforms to
 // schemas/capability-registry.schema.json (object form).
@@ -12,7 +12,7 @@
 // home directory are reported as "~". Commands are spawned with an argument array; the only
 // cmd.exe use (Windows .cmd/.bat shims) passes a validated path plus constant flags.
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -202,7 +202,7 @@ function rankWindows(candidates) {
 }
 
 function scanPath(name) {
-  const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  const dirs = String(process.env.PATH || '').split(path.delimiter).map((d) => d.trim().replace(/^"(.*)"$/, '$1')).filter((d) => path.isAbsolute(d));
   const exts = IS_WIN ? pathExts() : [''];
   const hits = [];
   for (const dir of dirs) {
@@ -215,40 +215,61 @@ function scanPath(name) {
 }
 
 /**
- * Locate a command on PATH with `where` (Windows) or `which` (POSIX); falls back to scanning PATH
- * when the locator itself cannot run.
+ * Locate a command on PATH: a scan of the PATH folders on Windows (starting where.exe once per command
+ * takes most of the audit's time on a busy machine), `which` on POSIX with the same scan as fallback.
+ * Relative PATH entries, and so the current directory, are never searched.
  * @param {string} name
  * @returns {{path: string|null, method: string}}
  */
 export function locateCommand(name) {
   if (!SAFE_NAME.test(String(name))) throw new TypeError(`unsafe command name: ${JSON.stringify(name)}`);
-  const locator = IS_WIN ? 'where.exe' : 'which';
-  // "$PATH:<name>" restricts where.exe to PATH (it would otherwise search the current directory).
-  const args = IS_WIN ? [`$PATH:${name}`] : [name];
-  const r = spawnSync(locator, args, spawnOpts());
-  let candidates;
-  let method;
-  if (r.error) {
-    candidates = scanPath(name);
-    method = 'PATH scan';
-  } else {
-    candidates = r.status === 0 ? r.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [];
-    method = IS_WIN ? 'where' : 'which';
-  }
-  if (IS_WIN) candidates = rankWindows(candidates);
-  return { path: candidates[0] ?? null, method };
+  if (IS_WIN) return { path: rankWindows(scanPath(name))[0] ?? null, method: 'PATH scan' };
+  const r = spawnSync('which', [name], spawnOpts());
+  if (r.error) return { path: scanPath(name)[0] ?? null, method: 'PATH scan' };
+  return { path: (r.status === 0 ? r.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [])[0] ?? null, method: 'which' };
 }
 
-function runFile(file, args) {
+/** What to spawn for a located file: the file itself, or cmd.exe for a Windows .cmd/.bat shim. */
+function commandFor(file, args) {
   if (!args.every((a) => SAFE_ARG.test(a))) return { error: new Error('unsafe probe argument') };
   if (IS_WIN && /\.(cmd|bat)$/i.test(file)) {
     // Node refuses to spawn .cmd/.bat directly (CVE-2024-27980). Run the shim through cmd.exe with
     // a validated, quoted path and constant flags only.
     if (CMD_UNSAFE.test(file)) return { error: new Error('path contains characters unsafe for cmd.exe') };
     const comspec = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'cmd.exe');
-    return spawnSync(comspec, ['/d', '/s', '/c', `""${file}" ${args.join(' ')}"`], spawnOpts({ windowsVerbatimArguments: true }));
+    return { command: comspec, args: ['/d', '/s', '/c', `""${file}" ${args.join(' ')}"`], options: { windowsVerbatimArguments: true } };
   }
-  return spawnSync(file, args, spawnOpts());
+  return { command: file, args, options: {} };
+}
+
+function runFile(file, args) {
+  const c = commandFor(file, args);
+  return c.error ? { error: c.error } : spawnSync(c.command, c.args, spawnOpts(c.options));
+}
+
+/** runFile without blocking, so several probes can wait at the same time. Resolves to the same shape. */
+function runFileAsync(file, args) {
+  const c = commandFor(file, args);
+  if (c.error) return Promise.resolve({ error: c.error });
+  return new Promise((resolve) => {
+    let child;
+    try { child = spawn(c.command, c.args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], ...c.options }); } catch (error) { resolve({ error }); return; }
+    const text = { stdout: '', stderr: '' };
+    for (const k of ['stdout', 'stderr']) child[k].setEncoding('utf8').on('data', (d) => { if (text[k].length < 1024 * 1024) text[k] += d; });
+    let timer = null;
+    const done = (r) => { clearTimeout(timer); resolve({ ...text, ...r }); };
+    timer = setTimeout(() => {
+      // A shim's own child would survive a plain kill and keep the pipes open: end the whole tree, then stop listening.
+      if (IS_WIN && child.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: PROBE_TIMEOUT_MS });
+      else child.kill('SIGKILL');
+      child.stdout.destroy();
+      child.stderr.destroy();
+      child.unref();
+      done({ error: Object.assign(new Error('probe timed out'), { code: 'ETIMEDOUT' }) });
+    }, PROBE_TIMEOUT_MS);
+    child.on('error', (error) => done({ error }));
+    child.on('close', (status) => done({ status }));
+  });
 }
 
 /**
@@ -288,6 +309,18 @@ function knownBlenderPaths() {
  * @returns {object} capability entry
  */
 export function probeCommand(spec) {
+  const p = locateProbe(spec);
+  return p.found ? finishProbe(p, runFile(p.found, p.versionArgs)) : p.entry;
+}
+
+/** probeCommand without blocking. */
+async function probeCommandAsync(spec) {
+  const p = locateProbe(spec);
+  return p.found ? finishProbe(p, await runFileAsync(p.found, p.versionArgs)) : p.entry;
+}
+
+/** First half of a probe: the registry entry and, when the command exists, where it is. */
+function locateProbe(spec) {
   const s = typeof spec === 'string' ? { name: spec } : spec;
   if (!s || !SAFE_NAME.test(String(s.name))) throw new TypeError(`unsafe command name: ${JSON.stringify(s?.name)}`);
   const versionArgs = s.versionArgs ?? ['--version'];
@@ -316,11 +349,15 @@ export function probeCommand(spec) {
   }
   if (!found) {
     entry.evidence = `${method === 'PATH scan' ? 'PATH scan' : `${method} ${s.name}`}: not found`;
-    return entry;
+    return { entry, found: null };
   }
   entry.path = displayPath(found);
-  const r = runFile(found, versionArgs);
-  const cmdText = `${s.name} ${versionArgs.join(' ')}`;
+  return { entry, found, method, versionArgs };
+}
+
+/** Second half of a probe: read the version out of the command's answer. */
+function finishProbe({ entry, found, method, versionArgs }, r) {
+  const cmdText = `${entry.name} ${versionArgs.join(' ')}`;
   const version = !r.error && r.status === 0 ? parseVersion(`${r.stdout ?? ''}\n${r.stderr ?? ''}`) : null;
   if (version) {
     entry.status = 'available-verified';
@@ -697,6 +734,16 @@ export function loadRegistrySchema() {
   return cachedSchema;
 }
 
+/** Run fn over items, at most `limit` at a time, keeping the order of the results. */
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) { const i = next++; out[i] = await fn(items[i]); }
+  }));
+  return out;
+}
+
 /**
  * Run the full audit.
  * @param {{project?: string|null, commands?: object[]}} [options]
@@ -705,7 +752,7 @@ export function loadRegistrySchema() {
 export async function audit(options = {}) {
   const project = options.project ? path.resolve(options.project) : null;
   const specs = options.commands ?? CLI_SPECS;
-  const entries = [...specs.map(probeCommand), ...detectBrowsers(), detectPlaywrightBrowsers(), ...inSessionEntries()];
+  const entries = [...(await mapLimit(specs, 4, probeCommandAsync)), ...detectBrowsers(), detectPlaywrightBrowsers(), ...inSessionEntries()];
   const result = {
     $schema: '../schemas/capability-registry.schema.json',
     generatedAt: new Date().toISOString(),
@@ -735,7 +782,7 @@ schemas/capability-registry.schema.json (object form: generatedAt, platform, ent
 project, notes). Read-only and offline.
 
   entries    runtimes and CLIs (node, npm, pnpm, yarn, bun, python, python3, git, gh, ffmpeg,
-             ffprobe, blender, magick, playwright, lighthouse, vercel) located with where/which
+             ffprobe, blender, magick, playwright, lighthouse, vercel) located on PATH
              and probed with their version flag (5 s timeout each); Chrome and Edge at known
              install paths; Playwright browser downloads (ms-playwright); MCP servers and
              generators as "unknown" (probe with the current host's tool-discovery interface)

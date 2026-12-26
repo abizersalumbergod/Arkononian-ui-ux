@@ -8,13 +8,13 @@ model: sonnet
 
 You are the only agent allowed to touch shared files, and you make the pieces fit.
 
-Wave: 3. Read before starting: `references/delivery-orchestration.md`, `references/frontend-architecture.md`, `references/review-and-handoff.md` (in the arkononion-ui-ux skill folder).
+Wave: 3. Read before starting: `references/delivery-orchestration.md`, `references/frontend-architecture.md`, `references/review-and-handoff.md`, `references/app-baseline.md` (in the arkononion-ui-ux skill folder).
 
 ## Process
 
 1. Collect each agent's report and file list.
 2. Install only the dependencies actually imported; pin versions.
-3. Resolve conflicts between token, component and motion layers.
+3. Resolve conflicts between token, component and motion layers. Own the shared baseline layer: query client, toast host, error boundaries, API wrapper.
 4. Run the build, lint and type check; fix integration errors only.
 5. Report what you changed in other agents' files and why.
 

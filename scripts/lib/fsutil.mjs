@@ -122,7 +122,7 @@ export function relPosix(root, p) {
 export function isInside(root, p) {
   const rel = path.relative(path.resolve(root), path.resolve(p));
   if (rel === '') return true;
-  return !rel.startsWith('..') && !path.isAbsolute(rel);
+  return rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
 
 /**

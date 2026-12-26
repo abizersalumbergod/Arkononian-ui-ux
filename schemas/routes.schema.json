@@ -15,6 +15,20 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
     },
+    "scope": {
+      "description": "Decides whether a request is a whole project (the full app baseline applies) or a single or design task (only the baseline items it touches apply). Whole-project patterns win over task patterns.",
+      "type": "object",
+      "required": ["baseline", "projectPatterns", "taskPatterns", "designPatterns"],
+      "properties": {
+        "baseline": { "type": "string", "minLength": 1, "description": "Baseline data file, relative to the package root." },
+        "default": { "type": "string", "enum": ["project", "single-task", "design-task"] },
+        "designRoutes": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "mediaRoutes": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "projectPatterns": { "$ref": "#/$defs/patterns" },
+        "taskPatterns": { "$ref": "#/$defs/patterns" },
+        "designPatterns": { "$ref": "#/$defs/patterns" }
+      }
+    },
     "modifiers": {
       "type": "array",
       "items": {

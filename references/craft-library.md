@@ -34,7 +34,7 @@ The map of this package's own craft modules: engineering discipline, lean code, 
 | 10 Validate and repair | [bug-diagnosis](bug-diagnosis.md), [review-and-handoff](review-and-handoff.md), [lean-code](lean-code.md), [seo-and-discoverability](seo-and-discoverability.md), [copywriting](copywriting.md), [prose-humanizing](prose-humanizing.md), [codebase-design](codebase-design.md) | A gated loop for a failing gate, review and audit reports, the search audit, a copy sweep, and (once the app runs and has grown past a handful of components, or on [existing-project](../workflows/existing-project.md)) a scan for deepening opportunities with refactors only after the user picks a candidate |
 | 11 Deliver | [launch-and-distribution](launch-and-distribution.md), [review-and-handoff](review-and-handoff.md), [measurement-and-tracking](measurement-and-tracking.md), [growth-channels](growth-channels.md) | Launch QA and the launch plan, the pull request body and handoff note, verified measurement, and the channels that follow |
 | Any | [terse-mode](terse-mode.md), [agent-writing](agent-writing.md) | Terse chat on request; writing documents an agent will read |
-| Every site or app build | [production-readiness](production-readiness.md) and its specialist modules | Risk tier set at Stage 2, baseline built at Stage 5, checked at Stage 10, reported at Stage 11 |
+| Every site or app build | [app-baseline](app-baseline.md), then [production-readiness](production-readiness.md) and its specialist modules | Risk tier set at Stage 2, baseline built at Stage 5, checked at Stage 10, reported at Stage 11 |
 
 ### Which module for which question
 
@@ -61,6 +61,7 @@ The map of this package's own craft modules: engineering discipline, lean code, 
 | Analytics, conversion tracking, attribution, experiments | [measurement-and-tracking](measurement-and-tracking.md) |
 | A launch, release notes, social, community, press | [launch-and-distribution](launch-and-distribution.md) |
 | Email, texts, ads, sales material, retention, loops | [growth-channels](growth-channels.md) |
+| What every site or app must carry (seventy items) | [app-baseline](app-baseline.md) |
 | A site or app made production-ready and safe by default | [production-readiness](production-readiness.md) |
 | Attack surface, authentication, vulnerabilities | [security-hardening](security-hardening.md) |
 | Endpoints, rate limits, webhooks, idempotency | [api-protection](api-protection.md) |

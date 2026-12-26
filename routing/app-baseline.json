@@ -1,0 +1,949 @@
+{
+  "$comment": "The app baseline: what every project carries. scripts/route.mjs reads this file and scripts/build-docs.mjs writes the tables of references/app-baseline.md from it. Edit this file, then run build-docs.",
+  "version": 1,
+  "when": {
+    "core": {
+      "minTier": 0,
+      "label": "Every project"
+    },
+    "server": {
+      "minTier": 1,
+      "label": "The app runs server code or has an endpoint"
+    },
+    "data": {
+      "minTier": 2,
+      "label": "Accounts, a database, payments, uploads or jobs"
+    },
+    "scale": {
+      "minTier": 2,
+      "label": "Prepare now, switch on at the trigger"
+    }
+  },
+  "statuses": [
+    "BUILT",
+    "HOST PROVIDES",
+    "PREPARED",
+    "NOT APPLICABLE"
+  ],
+  "groups": [
+    {
+      "id": "PF",
+      "title": "Speed"
+    },
+    {
+      "id": "UX",
+      "title": "Interface"
+    },
+    {
+      "id": "SEC",
+      "title": "Security"
+    },
+    {
+      "id": "RE",
+      "title": "Reliability and scale"
+    },
+    {
+      "id": "OP",
+      "title": "Operations"
+    }
+  ],
+  "projectModules": [
+    "app-baseline",
+    "production-readiness",
+    "frontend-architecture",
+    "interaction-design",
+    "responsive-design",
+    "accessibility",
+    "performance"
+  ],
+  "taskDefaults": [
+    "UX-06",
+    "UX-11",
+    "PF-07"
+  ],
+  "items": [
+    {
+      "id": "PF-01",
+      "title": "CDN",
+      "when": "core",
+      "module": "backend-performance",
+      "build": "Static files and public pages come from a CDN. Vercel, Netlify and Cloudflare include one; on any other host put one in front. Never cache a personalised response there.",
+      "check": "Request an asset twice; the second response carries a cache-hit header.",
+      "patterns": [
+        "\\bcdn\\b",
+        "\\bedge (cache|network)\\b",
+        "\\bstatic (files?|assets?)\\b"
+      ]
+    },
+    {
+      "id": "PF-02",
+      "title": "Code splitting by page",
+      "when": "core",
+      "module": "performance",
+      "build": "Each route ships its own chunk (file-based routers do this; use `lazy()` with dynamic `import()` elsewhere). Charts, editors, maps and 3D load on demand.",
+      "check": "The build report lists a chunk per route; opening the first page does not download the others.",
+      "patterns": [
+        "\\bcode[\\s-]?split\\w*",
+        "\\bbundles?\\b",
+        "\\bchunks?\\b",
+        "\\blazy routes?\\b",
+        "\\b(charts?|editor|maps?)\\b"
+      ]
+    },
+    {
+      "id": "PF-03",
+      "title": "Brotli compression",
+      "when": "core",
+      "module": "backend-performance",
+      "build": "Text responses (HTML, CSS, JS, JSON, SVG) are sent with brotli and fall back to gzip. Do not compress images, video or WOFF2 again.",
+      "check": "`curl -sI -H 'Accept-Encoding: br' <url>` shows `content-encoding: br`.",
+      "patterns": [
+        "\\b(brotli|gzip|compress(ion)?)\\b"
+      ]
+    },
+    {
+      "id": "PF-04",
+      "title": "Browser caching",
+      "when": "core",
+      "module": "backend-performance",
+      "build": "Hashed assets get `Cache-Control: public, max-age=31536000, immutable`; HTML gets `no-cache`; private data gets `private` or `no-store`.",
+      "check": "Read the header on one asset, one page and one private response.",
+      "patterns": [
+        "\\b(browser |http )?cach(e|ing)\\b",
+        "\\bcache[\\s-]control\\b"
+      ]
+    },
+    {
+      "id": "PF-05",
+      "title": "Lazy-loaded images",
+      "when": "core",
+      "module": "image-pipelines",
+      "build": "`loading=\"lazy\"` and `decoding=\"async\"` on every image below the first screen. The largest first-screen image is never lazy; it gets `fetchpriority=\"high\"`.",
+      "check": "Load the page without scrolling; images below the fold are not requested.",
+      "patterns": [
+        "\\b(images?|photos?|pictures?|galler(y|ies)|thumbnails?|avatars?|hero|webp|avif|jpe?gs?|pngs?)\\b",
+        "\\blazy[\\s-]?load\\w*"
+      ]
+    },
+    {
+      "id": "PF-06",
+      "title": "Photos as WebP or AVIF",
+      "when": "core",
+      "module": "image-pipelines",
+      "build": "Photos are converted to AVIF or WebP with sized variants and a JPEG fallback where needed. Keep the originals out of the deploy.",
+      "check": "No photo is served as PNG or JPEG to a browser that accepts WebP.",
+      "patterns": [
+        "\\b(images?|photos?|pictures?|galler(y|ies)|thumbnails?|avatars?|hero|webp|avif|jpe?gs?|pngs?)\\b"
+      ]
+    },
+    {
+      "id": "PF-07",
+      "title": "No layout shift",
+      "when": "core",
+      "module": "performance",
+      "build": "Every image, video, embed, ad and late block has reserved space (`width` and `height` or `aspect-ratio`); fonts have matched fallback metrics.",
+      "check": "CLS is 0.1 or lower, with 0.05 as the lab target, on a throttled mobile run.",
+      "patterns": [
+        "\\b(layout shifts?|cls)\\b",
+        "\\b(images?|photos?|pictures?|galler(y|ies)|thumbnails?|avatars?|hero|webp|avif|jpe?gs?|pngs?)\\b",
+        "\\b(banners?|embeds?|fonts?|ads?)\\b"
+      ]
+    },
+    {
+      "id": "PF-08",
+      "title": "Virtual scrolling for long lists",
+      "when": "core",
+      "module": "dashboard-engineering",
+      "build": "Lists and tables beyond 200-500 rows are virtualised or paginated; for simple long lists try `content-visibility: auto` first. Shorter lists stay plain.",
+      "check": "Scroll a list with realistic volume; the number of rows in the DOM stays bounded.",
+      "patterns": [
+        "\\b(lists?|tables?|feeds?|grids?|rows|results|catalog(ue)?|inbox|timeline)\\b",
+        "\\bvirtuali[sz]\\w*",
+        "\\bvirtual scroll\\w*",
+        "\\binfinite scroll\\w*"
+      ]
+    },
+    {
+      "id": "PF-09",
+      "title": "API calls in parallel",
+      "when": "core",
+      "module": "backend-performance",
+      "build": "Independent calls start together (`Promise.all`, or `allSettled` when one may fail), with a concurrency cap. Only a real dependency makes one wait.",
+      "check": "The network waterfall shows independent requests starting at the same time.",
+      "patterns": [
+        "\\bparallel\\b",
+        "\\bwaterfalls?\\b",
+        "\\b(fetch(ing)?|load(ing)?) data\\b",
+        "\\bapi calls?\\b",
+        "\\bpromise\\.all\\b"
+      ]
+    },
+    {
+      "id": "PF-10",
+      "title": "No duplicate API requests",
+      "when": "core",
+      "module": "frontend-architecture",
+      "build": "One query cache per app (TanStack Query, SWR or the framework cache) shares requests with the same key. Submit buttons lock while pending; stale requests are aborted.",
+      "check": "Mount the same data twice and double-click submit; each produces one request.",
+      "patterns": [
+        "\\bduplicate (api )?(requests?|calls?)\\b",
+        "\\bdouble[\\s-]?(submit|click)\\w*",
+        "\\bdedup\\w*",
+        "\\bapi calls?\\b",
+        "\\b(forms?|inputs?|fields?|sign[\\s-]?(up|in)|log[\\s-]?in|checkout|contact|book(ing)?|newsletter|wait[\\s-]?list|settings)\\b",
+        "\\bsearch\\b"
+      ]
+    },
+    {
+      "id": "PF-11",
+      "title": "Paginated API results",
+      "when": "server",
+      "module": "api-protection",
+      "build": "Every list endpoint has a default and a maximum page size (20 and 100 unless the product needs otherwise) and uses cursor pagination on an indexed key.",
+      "check": "A request with no limit, and one asking for 100000 rows, both return a bounded page.",
+      "patterns": [
+        "\\bpaginat\\w*",
+        "\\b(lists?|tables?|feeds?|grids?|rows|results|catalog(ue)?|inbox|timeline)\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|server actions?|backend|webhooks?|graphql|trpc)\\b"
+      ]
+    },
+    {
+      "id": "PF-12",
+      "title": "Database indexes",
+      "when": "data",
+      "module": "backend-performance",
+      "build": "Every foreign key and every column used to filter, join or sort a growing table has an index, created in the same migration as the table.",
+      "check": "`EXPLAIN ANALYZE` on the main queries with realistic volume shows no sequential scan of a large table.",
+      "patterns": [
+        "\\b(databases?|sql|quer(y|ies)|postgres(ql)?|mysql|sqlite|supabase|prisma|drizzle|schema|orm)\\b",
+        "\\bindex(es|ing)?\\b"
+      ]
+    },
+    {
+      "id": "PF-13",
+      "title": "Connection pooling",
+      "when": "data",
+      "module": "backend-performance",
+      "build": "The app uses a pool, or the provider's pooler on serverless. Pool size times instances stays below the database limit, with an acquire timeout.",
+      "check": "The arithmetic is written in the plan; a burst test shows no connection errors.",
+      "patterns": [
+        "\\b(databases?|sql|quer(y|ies)|postgres(ql)?|mysql|sqlite|supabase|prisma|drizzle|schema|orm)\\b",
+        "\\b(connection )?pool(s|ing|er)?\\b"
+      ]
+    },
+    {
+      "id": "PF-14",
+      "title": "No N+1 queries",
+      "when": "data",
+      "module": "backend-performance",
+      "build": "Related rows come from a join, an eager load or one batched query. No query runs inside a loop.",
+      "check": "Count queries for one list request; the number does not grow with the rows.",
+      "patterns": [
+        "\\b(databases?|sql|quer(y|ies)|postgres(ql)?|mysql|sqlite|supabase|prisma|drizzle|schema|orm)\\b",
+        "\\bn ?\\+ ?1\\b",
+        "\\bslow (pages?|api|quer\\w+)\\b"
+      ]
+    },
+    {
+      "id": "PF-15",
+      "title": "Redis caching",
+      "when": "scale",
+      "module": "backend-performance",
+      "build": "Prepare: route expensive reads through one cache function with a key, a TTL and an invalidation call. That function can start with the framework cache.",
+      "check": "Hit rate and p95 before and after; the app still works with the cache down.",
+      "trigger": "The same expensive read repeats across requests or instances and stays over the p95 objective after indexes and HTTP caching, or several instances need shared rate counters or sessions.",
+      "patterns": [
+        "\\bredis\\b",
+        "\\bshared cache\\b",
+        "\\bcach(e|ing)\\b"
+      ]
+    },
+    {
+      "id": "UX-01",
+      "title": "Toast messages",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "One toast system for short confirmations: `role=\"status\"`, 3-5 s, pauses on hover and focus. Errors that need action stay next to their cause.",
+      "check": "Save something; the toast appears, is announced and does not steal focus.",
+      "patterns": [
+        "\\b(toasts?|snack ?bars?|notifications?|alerts?)\\b",
+        "\\b(sav(e|ing)|delet(e|ing)|submit\\w*|copy to clipboard)\\b"
+      ]
+    },
+    {
+      "id": "UX-02",
+      "title": "Dark mode",
+      "when": "core",
+      "module": "design-tokens",
+      "build": "Light and dark themes from the same semantic tokens, following the system setting, with a remembered toggle and no flash on load. It is supported, never forced as the default look. A brand that is single-theme by decision records that.",
+      "check": "Both themes pass contrast; a reload in dark mode does not flash light.",
+      "patterns": [
+        "\\b(dark|light)[\\s-]mode\\b",
+        "\\bthem(e|es|ing)\\b",
+        "\\b(colou?rs?|palette)\\b"
+      ]
+    },
+    {
+      "id": "UX-03",
+      "title": "Clear form errors",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "Each error sits beside its field, says what is wrong and how to fix it, and is linked with `aria-describedby` and `aria-invalid`. Focus moves to the first error and typed values are kept.",
+      "check": "Submit the form empty, with bad values and with the server failing.",
+      "patterns": [
+        "\\b(forms?|inputs?|fields?|sign[\\s-]?(up|in)|log[\\s-]?in|checkout|contact|book(ing)?|newsletter|wait[\\s-]?list|settings)\\b",
+        "\\bvalidat\\w*",
+        "\\berror (messages?|states?)\\b"
+      ]
+    },
+    {
+      "id": "UX-04",
+      "title": "Undo",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "Reversible destructive actions (delete, archive, remove, move) act at once and offer Undo for at least 6 s. Only irreversible actions get a confirmation dialog.",
+      "check": "Delete an item and undo it; the item returns to its place.",
+      "patterns": [
+        "\\bundo\\b",
+        "\\b(delet(e|ing)|remov(e|ing)|archiv(e|ing)|trash|bulk)\\b",
+        "\\bcarts?\\b"
+      ]
+    },
+    {
+      "id": "UX-05",
+      "title": "Debounced search",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "Search-as-you-type waits 300 ms, cancels the previous request and never shows results for an older query.",
+      "check": "Type a word quickly; one request is sent and the last query wins.",
+      "patterns": [
+        "\\b(search\\w*|autocomplete|type[\\s-]?ahead|filters?|combobox)\\b",
+        "\\bdebounc\\w*"
+      ]
+    },
+    {
+      "id": "UX-06",
+      "title": "Responsive layouts",
+      "when": "core",
+      "module": "responsive-design",
+      "build": "Layouts work from 320 px up: fluid type and space, content-driven breakpoints, touch targets, no hover-only function.",
+      "check": "No horizontal scroll or clipped content across the viewport matrix.",
+      "patterns": [
+        "\\b(responsive|mobile|tablets?|breakpoints?|layouts?|pages?|sections?|screens?)\\b"
+      ]
+    },
+    {
+      "id": "UX-07",
+      "title": "Smooth page transitions",
+      "when": "core",
+      "module": "motion-engineering",
+      "build": "Route changes use View Transitions, or the framework equivalent, as an enhancement: short, interruptible, off under reduced motion and never delaying content.",
+      "check": "Navigate with and without reduced motion; the page is usable at once in both.",
+      "patterns": [
+        "\\b(page|route|view) transitions?\\b",
+        "\\bnavigation\\b",
+        "\\btransitions?\\b"
+      ]
+    },
+    {
+      "id": "UX-08",
+      "title": "Skeleton loaders",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "Content that takes longer than about 1 s shows a skeleton with the final shape. Waits under 300 ms show nothing.",
+      "check": "Throttle the network; the skeleton matches the content and nothing jumps.",
+      "patterns": [
+        "\\bskeletons?\\b",
+        "\\b(loading|loaders?|spinners?)\\b",
+        "\\b(lists?|tables?|feeds?|grids?|rows|results|catalog(ue)?|inbox|timeline)\\b"
+      ]
+    },
+    {
+      "id": "UX-09",
+      "title": "Empty states",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "Every list, search and dashboard has designed first-use, no-results and error states, each with one next action.",
+      "check": "Run the app with an empty database and with a search that finds nothing.",
+      "patterns": [
+        "\\bempty states?\\b",
+        "\\bno results\\b",
+        "\\b(lists?|tables?|feeds?|grids?|rows|results|catalog(ue)?|inbox|timeline)\\b",
+        "\\b(dashboards?|search\\w*)\\b"
+      ]
+    },
+    {
+      "id": "UX-10",
+      "title": "Optimistic UI",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "Low-risk actions (like, toggle, rename, reorder, add to list) update at once and roll back with a message if the server refuses. Never for payments or irreversible actions.",
+      "check": "Force the request to fail; the interface returns to the true state and says so.",
+      "patterns": [
+        "\\boptimistic\\b",
+        "\\b(likes?|toggles?|favou?rites?|reorder\\w*|drag[\\s-](and|&)[\\s-]drop|rename)\\b"
+      ]
+    },
+    {
+      "id": "UX-11",
+      "title": "Keyboard navigation",
+      "when": "core",
+      "module": "accessibility",
+      "build": "Everything works with Tab, Shift+Tab, Enter, Space, Escape and arrow keys where expected; focus is always visible; dialogs trap and return focus; a skip link exists.",
+      "check": "Complete each critical journey without a pointer.",
+      "patterns": [
+        "\\bkeyboard\\b",
+        "\\b(buttons?|menus?|modals?|dialogs?|dropdowns?|tabs?|components?|nav(igation|bar)?|headers?)\\b"
+      ]
+    },
+    {
+      "id": "UX-12",
+      "title": "Scroll position kept",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "Back and forward return to the same place with the same filters and loaded pages; new pages start at the top and move focus to the heading.",
+      "check": "Scroll a list, open an item, press Back; the item is where it was.",
+      "patterns": [
+        "\\bscroll (position|restor\\w+)\\b",
+        "\\bback button\\b",
+        "\\b(lists?|tables?|feeds?|grids?|rows|results|catalog(ue)?|inbox|timeline)\\b",
+        "\\binfinite scroll\\w*"
+      ]
+    },
+    {
+      "id": "UX-13",
+      "title": "React error boundaries",
+      "when": "core",
+      "module": "frontend-architecture",
+      "build": "A boundary at the app root, one per route and one around each risky widget; the fallback explains, offers retry and reports the error. Other frameworks use their equivalent (`error.vue`, `+error.svelte`).",
+      "check": "Throw inside a widget; the rest of the page keeps working.",
+      "patterns": [
+        "\\berror boundar(y|ies)\\b",
+        "\\b(crash(es|ing)?|white screen)\\b",
+        "\\bwidgets?\\b"
+      ]
+    },
+    {
+      "id": "SEC-01",
+      "title": "Row level security",
+      "when": "data",
+      "module": "database-integrity",
+      "build": "Every table holding user or tenant data has row-level policies, or an equivalent check in one data layer when the browser never reaches the database. No policy is `using (true)` on private rows.",
+      "check": "A second user's token cannot read, change or delete the first user's row.",
+      "patterns": [
+        "\\b(rls|row[\\s-]level)\\b",
+        "\\b(databases?|sql|quer(y|ies)|postgres(ql)?|mysql|sqlite|supabase|prisma|drizzle|schema|orm)\\b",
+        "\\b(multi[\\s-]?)?tenan(t|ts|cy)\\b"
+      ]
+    },
+    {
+      "id": "SEC-02",
+      "title": "Verified webhook signatures",
+      "when": "server",
+      "module": "api-protection",
+      "build": "Check the signature on the raw body with a constant-time comparison, reject old timestamps and ignore repeated event ids.",
+      "check": "A forged, altered or replayed event is refused.",
+      "patterns": [
+        "\\bwebhooks?\\b",
+        "\\b(stripe|razorpay|paypal|payments?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-03",
+      "title": "Dependencies kept updated",
+      "when": "core",
+      "module": "devsecops-and-deployment",
+      "build": "Lockfile committed, Renovate or Dependabot opened on the repository, audit in CI, security updates merged after tests pass.",
+      "check": "`npm audit --omit=dev --audit-level=high` is clean or each finding has a reason.",
+      "patterns": [
+        "\\b(dependenc(y|ies)|packages?|npm|renovate|dependabot|upgrade)\\b"
+      ]
+    },
+    {
+      "id": "SEC-04",
+      "title": "API keys stay on the server",
+      "when": "core",
+      "module": "security-hardening",
+      "build": "Secret keys live in server environment variables. The browser calls our endpoint, which calls the provider. Only publishable keys reach the client.",
+      "check": "`scripts/baseline-check.mjs --built <dir>` finds no secret in the built output.",
+      "patterns": [
+        "\\bapi keys?\\b",
+        "\\bsecrets?\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|server actions?|backend|webhooks?|graphql|trpc)\\b",
+        "\\b(openai|anthropic|gemini|stripe|maps?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-05",
+      "title": "Rate limiting",
+      "when": "server",
+      "module": "api-protection",
+      "build": "Limits per account and per address on login, reset, forms, search, message sending and every paid API call; `429` with `Retry-After`.",
+      "check": "A loop of requests gets a 429 at the documented limit.",
+      "patterns": [
+        "\\brate[\\s-]?limit\\w*",
+        "\\b(abuse|spam|brute[\\s-]force)\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|server actions?|backend|webhooks?|graphql|trpc)\\b",
+        "\\b(forms?|inputs?|fields?|sign[\\s-]?(up|in)|log[\\s-]?in|checkout|contact|book(ing)?|newsletter|wait[\\s-]?list|settings)\\b"
+      ]
+    },
+    {
+      "id": "SEC-06",
+      "title": "argon2id password hashing",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "Use the auth provider, or argon2id with at least 19 MiB, 2 iterations and parallelism 1. Never a plain or fast hash; upgrade old hashes at the next login.",
+      "check": "A stored hash starts with `$argon2id$`, or the provider documents its hashing.",
+      "patterns": [
+        "\\b(passwords?|argon2\\w*|bcrypt|hash(ing)?)\\b",
+        "\\b(auth(entication|enticat\\w+|ori[sz]ation)?|log[\\s-]?in|sign[\\s-]?(up|in)|sessions?|accounts?|passwords?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-07",
+      "title": "Secure cookies",
+      "when": "server",
+      "module": "security-hardening",
+      "build": "Session cookies are `__Host-` prefixed, `Secure`, `HttpOnly`, `SameSite=Lax` or `Strict`, rotated at login. No session token in `localStorage`.",
+      "check": "Read the `Set-Cookie` header after login.",
+      "patterns": [
+        "\\bcookies?\\b",
+        "\\b(auth(entication|enticat\\w+|ori[sz]ation)?|log[\\s-]?in|sign[\\s-]?(up|in)|sessions?|accounts?|passwords?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-08",
+      "title": "No SQL injection",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "Parameters or ORM binding for every value; allow-lists for dynamic column names and sort order.",
+      "check": "Static scan is clean; `' OR 1=1 --` in each input changes nothing.",
+      "patterns": [
+        "\\b(sql )?injection\\b",
+        "\\b(databases?|sql|quer(y|ies)|postgres(ql)?|mysql|sqlite|supabase|prisma|drizzle|schema|orm)\\b",
+        "\\b(search\\w*|filters?|sort(ing)?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-09",
+      "title": "Role-based access control",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "Roles map to named permissions in one server-side module; every handler asks that module and denies by default. Hiding a button is only courtesy.",
+      "check": "The role matrix test runs each action as each role, including nobody.",
+      "patterns": [
+        "\\b(rbac|roles?|permissions?|admins?|access control|invit(e|es|ations?))\\b"
+      ]
+    },
+    {
+      "id": "SEC-10",
+      "title": "CSRF protection",
+      "when": "server",
+      "module": "security-hardening",
+      "build": "Cookie-authenticated changes verify `Origin` or a CSRF token, cookies are `SameSite`, and GET never changes state.",
+      "check": "A cross-origin form post is refused.",
+      "patterns": [
+        "\\bcsrf\\b",
+        "\\b(forms?|inputs?|fields?|sign[\\s-]?(up|in)|log[\\s-]?in|checkout|contact|book(ing)?|newsletter|wait[\\s-]?list|settings)\\b",
+        "\\b(auth(entication|enticat\\w+|ori[sz]ation)?|log[\\s-]?in|sign[\\s-]?(up|in)|sessions?|accounts?|passwords?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-11",
+      "title": "CSP headers",
+      "when": "core",
+      "module": "security-hardening",
+      "build": "A content security policy with nonces or hashes and no `unsafe-inline` scripts, first in report-only mode, plus the other headers of the baseline.",
+      "check": "`curl -sI` shows the headers; the console shows no violations.",
+      "patterns": [
+        "\\b(csp|content[\\s-]security[\\s-]policy|security headers?)\\b",
+        "\\b(embeds?|iframes?|third[\\s-]party scripts?|analytics)\\b"
+      ]
+    },
+    {
+      "id": "SEC-12",
+      "title": "Server-side input validation",
+      "when": "server",
+      "module": "api-protection",
+      "build": "One strict schema per endpoint, shared with the form where possible; unknown fields are rejected and sizes bounded.",
+      "check": "Send missing, wrong-type, oversized and extra fields; each gets a 4xx and no side effect.",
+      "patterns": [
+        "\\bvalidat\\w*",
+        "\\b(forms?|inputs?|fields?|sign[\\s-]?(up|in)|log[\\s-]?in|checkout|contact|book(ing)?|newsletter|wait[\\s-]?list|settings)\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|server actions?|backend|webhooks?|graphql|trpc)\\b"
+      ]
+    },
+    {
+      "id": "SEC-13",
+      "title": "Refresh token rotation",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "Access tokens last minutes. Each refresh issues a new refresh token and retires the old one; reuse of a retired token ends the whole session family.",
+      "check": "Replay an old refresh token; it fails and the session is revoked.",
+      "patterns": [
+        "\\b(refresh tokens?|jwts?|token rotation|oauth|oidc)\\b",
+        "\\b(auth(entication|enticat\\w+|ori[sz]ation)?|log[\\s-]?in|sign[\\s-]?(up|in)|sessions?|accounts?|passwords?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-14",
+      "title": "Upload type and size checks",
+      "when": "server",
+      "module": "security-hardening",
+      "build": "The server checks size before reading, type by content and not by name, renames the file, and serves it from a separate origin or as an attachment.",
+      "check": "An oversized file, a renamed script and an SVG with script are refused or made harmless.",
+      "patterns": [
+        "\\b(uploads?|attachments?|file inputs?|drop ?zones?|avatars?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-15",
+      "title": "Working reset links",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "Reset, verify and invite links use the configured public address, a hashed single-use token and a 15-60 minute expiry; the page handles expired and used links and signs other sessions out.",
+      "check": "Do the whole journey from the real email on the deployed address, then reuse the link.",
+      "patterns": [
+        "\\b(reset|forgot(ten)?|magic|verification|invit(e|ation)) (links?|passwords?|emails?)\\b",
+        "\\bpassword resets?\\b",
+        "\\b(auth(entication|enticat\\w+|ori[sz]ation)?|log[\\s-]?in|sign[\\s-]?(up|in)|sessions?|accounts?|passwords?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-16",
+      "title": "HTTPS everywhere",
+      "when": "core",
+      "module": "security-hardening",
+      "build": "HTTP redirects to HTTPS, HSTS is set, and no page loads mixed content. Local development may stay on HTTP.",
+      "check": "`curl -sI http://<host>` answers with a redirect to `https://`.",
+      "patterns": [
+        "\\b(https|tls|ssl|hsts|mixed content|certificates?|domains?)\\b"
+      ]
+    },
+    {
+      "id": "RE-01",
+      "title": "Health checks",
+      "when": "server",
+      "module": "scalability-and-reliability",
+      "build": "A liveness route that only says the process runs, and a readiness route that checks what is essential. Neither leaks details.",
+      "check": "Stop the database; readiness turns 503 while liveness stays 200.",
+      "patterns": [
+        "\\b(health[\\s-]?(checks?|endpoints?)|healthz|readiness|liveness)\\b",
+        "\\b(deploy\\w*|releases?|ci|cd|pipelines?|rollbacks?|hosting|ship(ping)?)\\b"
+      ]
+    },
+    {
+      "id": "RE-02",
+      "title": "API timeouts",
+      "when": "server",
+      "module": "backend-performance",
+      "build": "Every outbound call and query has a timeout inside the budget of the request (start at 5 s for a user-facing call), and the caller handles it.",
+      "check": "Point a dependency at a host that never answers; the request ends in time with a clear error.",
+      "patterns": [
+        "\\btimeouts?\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|server actions?|backend|webhooks?|graphql|trpc)\\b",
+        "\\bintegrat(e|ion|ions)\\b"
+      ]
+    },
+    {
+      "id": "RE-03",
+      "title": "Retry with exponential backoff",
+      "when": "server",
+      "module": "scalability-and-reliability",
+      "build": "Only safe or idempotent calls are retried: at most 3 attempts, exponential delay with full jitter, honouring `Retry-After`, never on a 4xx other than 408 and 429.",
+      "check": "A dependency that fails twice succeeds on the third try, and the delays grow.",
+      "patterns": [
+        "\\b(retr(y|ies|ying)|back[\\s-]?off)\\b",
+        "\\bintegrat(e|ion|ions)\\b",
+        "\\bwebhooks?\\b"
+      ]
+    },
+    {
+      "id": "RE-04",
+      "title": "Idempotency keys",
+      "when": "server",
+      "module": "api-protection",
+      "build": "Requests that create money, orders, messages or accounts carry a key; the server stores the first result and returns it for repeats.",
+      "check": "Send the same request twice at once; one record exists.",
+      "patterns": [
+        "\\bidempoten\\w*",
+        "\\b(payments?|orders?|checkout|bookings?|refunds?|subscriptions?|webhooks?)\\b"
+      ]
+    },
+    {
+      "id": "RE-05",
+      "title": "Stateless server",
+      "when": "server",
+      "module": "scalability-and-reliability",
+      "build": "Sessions, files, locks and counters live outside the process, so any instance can answer any request and restarts lose nothing.",
+      "check": "Restart between two requests of one session; the user stays signed in.",
+      "patterns": [
+        "\\bstateless\\b",
+        "\\bsessions?\\b",
+        "\\bin[\\s-]memory\\b"
+      ]
+    },
+    {
+      "id": "RE-06",
+      "title": "Graceful shutdown",
+      "when": "server",
+      "module": "scalability-and-reliability",
+      "build": "On `SIGTERM`: fail readiness, stop accepting, finish running requests within a limit, close pools, exit. Serverless hosts provide this.",
+      "check": "Send the signal during a slow request; it completes and nothing is cut off.",
+      "patterns": [
+        "\\bgraceful\\w*( shutdown)?\\b",
+        "\\bsigterm\\b",
+        "\\b(docker\\w*|containers?|kubernetes)\\b",
+        "\\bworkers?\\b"
+      ]
+    },
+    {
+      "id": "RE-07",
+      "title": "Job queue for heavy work",
+      "when": "data",
+      "module": "scalability-and-reliability",
+      "build": "Email, media processing, exports, AI calls and imports over about 1 s run in a durable queue; the request returns at once with a status to follow.",
+      "check": "The endpoint answers fast while the job runs; a killed worker does not lose the job.",
+      "patterns": [
+        "\\b(queues?|background (jobs?|tasks?)|workers?|cron)\\b",
+        "\\b(exports?|imports?|reports?|emails?|transcod\\w+|resiz\\w+)\\b"
+      ]
+    },
+    {
+      "id": "RE-08",
+      "title": "Dead letter queue",
+      "when": "data",
+      "module": "scalability-and-reliability",
+      "build": "Jobs that fail every attempt move to a dead-letter queue that raises an alert and can be replayed after the fix.",
+      "check": "Submit a job that always fails; it lands there, alerts, and replays.",
+      "patterns": [
+        "\\bdead[\\s-]?letters?\\b",
+        "\\bdlq\\b",
+        "\\b(queues?|background (jobs?|tasks?))\\b"
+      ]
+    },
+    {
+      "id": "RE-09",
+      "title": "Files in object storage",
+      "when": "data",
+      "module": "scalability-and-reliability",
+      "build": "User files go to object storage (S3, R2, GCS, the platform's storage) through signed URLs. Never the server disk, never blobs in the database. Buckets are private by default.",
+      "check": "Redeploy; uploaded files are still there and an unsigned URL is refused.",
+      "patterns": [
+        "\\b(object storage|s3|r2|buckets?|blob storage)\\b",
+        "\\b(uploads?|attachments?|media library)\\b"
+      ]
+    },
+    {
+      "id": "RE-10",
+      "title": "Circuit breakers",
+      "when": "scale",
+      "module": "scalability-and-reliability",
+      "build": "Prepare: put each outside dependency behind one client module that already has a timeout, a retry policy and a fallback, so a breaker is one change.",
+      "check": "Fail the dependency; the breaker opens, the fallback shows, and it closes after recovery.",
+      "trigger": "A dependency sits on a critical journey and its slow failure can use up our connections, workers or function time.",
+      "patterns": [
+        "\\bcircuit[\\s-]?breakers?\\b",
+        "\\bfallbacks?\\b"
+      ]
+    },
+    {
+      "id": "RE-11",
+      "title": "Backpressure",
+      "when": "scale",
+      "module": "scalability-and-reliability",
+      "build": "Prepare: every queue, stream and pool has a maximum. Nothing buffers without a limit.",
+      "check": "Overload in staging; extra work gets `503` with `Retry-After` and latency stays bounded.",
+      "trigger": "Producers can outrun consumers: queue age grows, or saturation under the load test raises latency for everybody.",
+      "patterns": [
+        "\\bback[\\s-]?pressure\\b",
+        "\\bload[\\s-]shed\\w*",
+        "\\bstreams?\\b"
+      ]
+    },
+    {
+      "id": "RE-12",
+      "title": "Horizontal scaling",
+      "when": "scale",
+      "module": "scalability-and-reliability",
+      "build": "Prepare: stateless instances (RE-05), shared storage, one runner for scheduled jobs. Two instances run in staging before launch.",
+      "check": "Two instances serve one session correctly and killing one drops nothing.",
+      "trigger": "Measured peak is above about 60% of what one instance handles, or the availability target rules out a single instance.",
+      "patterns": [
+        "\\b(horizontal(ly)? scal\\w+|scal(e|ing|ability)|instances?)\\b"
+      ]
+    },
+    {
+      "id": "RE-13",
+      "title": "Load balancing",
+      "when": "scale",
+      "module": "scalability-and-reliability",
+      "build": "Prepare: health checks (RE-01), trusted proxy settings, layered timeouts. Managed hosts already balance requests: record HOST PROVIDES.",
+      "check": "Take one instance out of rotation during a test; no request fails.",
+      "trigger": "Two or more instances run on infrastructure we operate.",
+      "patterns": [
+        "\\bload[\\s-]?balanc\\w*",
+        "\\bfailover\\b"
+      ]
+    },
+    {
+      "id": "RE-14",
+      "title": "Autoscaling",
+      "when": "scale",
+      "module": "scalability-and-reliability",
+      "build": "Prepare: know the metric that tracks the bottleneck; write down the minimum, the maximum and the cost cap. Serverless scales itself: set its concurrency limit.",
+      "check": "A spike test scales out in time, scales in again and stays under the cap.",
+      "trigger": "Traffic varies more than about threefold in a day, or peaks cannot be predicted.",
+      "patterns": [
+        "\\bauto[\\s-]?scal\\w*",
+        "\\b(traffic )?spikes?\\b"
+      ]
+    },
+    {
+      "id": "RE-15",
+      "title": "Database read replicas",
+      "when": "scale",
+      "module": "database-integrity",
+      "build": "Prepare: keep reads and writes behind separate functions in the data layer, and mark the reads that must see a fresh write.",
+      "check": "Replication lag is monitored and a user always sees their own write.",
+      "trigger": "Reads keep the primary above about 70% CPU after indexes, query fixes and caching.",
+      "patterns": [
+        "\\bread[\\s-]?replicas?\\b",
+        "\\breplication\\b"
+      ]
+    },
+    {
+      "id": "RE-16",
+      "title": "Partitioned big tables",
+      "when": "scale",
+      "module": "database-integrity",
+      "build": "Prepare: append-only tables (events, logs, messages) carry a time column in their key and have a retention rule.",
+      "check": "The main queries touch only the partitions they need; dropping an old one is instant.",
+      "trigger": "A table passes roughly 50-100 million rows or outgrows memory, or deleting old rows hurts live traffic.",
+      "patterns": [
+        "\\bpartition\\w*",
+        "\\bbig tables?\\b",
+        "\\b(events?|audit logs?) tables?\\b"
+      ]
+    },
+    {
+      "id": "OP-01",
+      "title": "Error tracking",
+      "when": "server",
+      "module": "observability-and-alerting",
+      "build": "Client and server errors reach one tracker with the release, the route and a request id, without personal data. Source maps go to the tracker only.",
+      "check": "Throw a test error in staging; it arrives grouped and readable.",
+      "patterns": [
+        "\\b(error tracking|sentry|exceptions?|crash(es)? report\\w*)\\b"
+      ]
+    },
+    {
+      "id": "OP-02",
+      "title": "Feature flags",
+      "when": "data",
+      "module": "devsecops-and-deployment",
+      "build": "Risky changes ship dark behind a server-evaluated flag with an owner and a removal date. A typed config file is enough to start.",
+      "check": "Turn the flag off in production settings; the old behaviour returns without a deploy.",
+      "patterns": [
+        "\\bfeature[\\s-]?flags?\\b",
+        "\\b(gradual|canary|staged) (rollouts?|releases?)\\b",
+        "\\bbeta (features?|users?)\\b"
+      ]
+    },
+    {
+      "id": "OP-03",
+      "title": "Structured logging",
+      "when": "server",
+      "module": "observability-and-alerting",
+      "build": "JSON lines with time, level, event, request id, route, status and duration. Secrets and personal data are redacted by the logger itself.",
+      "check": "Find one request across the logs by its id; no secret appears.",
+      "patterns": [
+        "\\blog(s|ging)\\b"
+      ]
+    },
+    {
+      "id": "OP-04",
+      "title": "p95 API latency",
+      "when": "data",
+      "module": "observability-and-alerting",
+      "build": "p50, p95 and p99 per route with a written objective, and an alert when p95 stays over it for 10 minutes.",
+      "check": "The dashboard shows p95 per route; a slowed route in staging fires the alert.",
+      "patterns": [
+        "\\bp9[59]\\b",
+        "\\b(api )?latency\\b",
+        "\\bslow (api|endpoints?|requests?)\\b",
+        "\\bmonitoring\\b"
+      ]
+    },
+    {
+      "id": "OP-05",
+      "title": "OpenTelemetry tracing",
+      "when": "data",
+      "module": "observability-and-alerting",
+      "build": "OpenTelemetry instruments requests, queries and outbound calls, and the trace id appears in the logs. Keep all errors and slow requests; sample the rest.",
+      "check": "One slow request can be opened as a trace that names the slow part.",
+      "patterns": [
+        "\\b(opentelemetry|otel|tracing|traces?)\\b"
+      ]
+    },
+    {
+      "id": "OP-06",
+      "title": "Uptime alerts",
+      "when": "core",
+      "module": "observability-and-alerting",
+      "build": "An outside monitor checks the home page and the health route every few minutes from two places, with a message to a person.",
+      "check": "Break the check on purpose in staging; the alert arrives.",
+      "patterns": [
+        "\\b(uptime|downtime|status page|monitoring)\\b"
+      ]
+    },
+    {
+      "id": "OP-07",
+      "title": "Integration tests",
+      "when": "server",
+      "module": "load-and-qa-testing",
+      "build": "The critical journeys and every endpoint that changes data are tested against a real database in CI, including refusals.",
+      "check": "Remove an ownership check on purpose; a test fails.",
+      "patterns": [
+        "\\b(integration |end[\\s-]to[\\s-]end |e2e )tests?\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|server actions?|backend|webhooks?|graphql|trpc)\\b"
+      ]
+    },
+    {
+      "id": "OP-08",
+      "title": "Automated backups",
+      "when": "data",
+      "module": "database-integrity",
+      "build": "Daily backups at least, point-in-time recovery when the data matters, a copy outside the main account, and a restore that was actually tried.",
+      "check": "Restore to a scratch database; row counts and a sample match. Record the time it took.",
+      "patterns": [
+        "\\bback[\\s-]?ups?\\b",
+        "\\b(restore|disaster recovery)\\b"
+      ]
+    },
+    {
+      "id": "OP-09",
+      "title": "Automated rollbacks",
+      "when": "data",
+      "module": "devsecops-and-deployment",
+      "build": "A release that fails its health check or raises the error rate returns to the previous version by itself. Database changes stay compatible with the version before.",
+      "check": "Deploy a build that fails readiness to staging; the old version keeps serving.",
+      "patterns": [
+        "\\broll[\\s-]?backs?\\b",
+        "\\b(deploy\\w*|releases?|ci|cd|pipelines?|rollbacks?|hosting|ship(ping)?)\\b"
+      ]
+    },
+    {
+      "id": "OP-10",
+      "title": "Versioned database migrations",
+      "when": "data",
+      "module": "database-integrity",
+      "build": "Every schema change is a numbered migration in the repository, run by the pipeline and never by hand. Expand, migrate, then contract.",
+      "check": "An empty database reaches the current schema from the migrations alone.",
+      "patterns": [
+        "\\bmigrat(e|ion|ions)\\b",
+        "\\b(databases?|sql|quer(y|ies)|postgres(ql)?|mysql|sqlite|supabase|prisma|drizzle|schema|orm)\\b"
+      ]
+    }
+  ]
+}

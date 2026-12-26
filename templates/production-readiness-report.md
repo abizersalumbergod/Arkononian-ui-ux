@@ -62,6 +62,16 @@ Severity bands: 9.0-10.0 critical, 7.0-8.9 high, 4.0-6.9 medium, 0.1-3.9 low (CV
 | Type check, lint, tests (counts) | | passed / failed / skipped, before and after |
 | Security headers on the preview host | `curl -sI <url>` | |
 
+### App baseline record
+
+One line per due row of [app-baseline](../references/app-baseline.md). Decision: BUILT, HOST PROVIDES, PREPARED (scale rows only) or NOT APPLICABLE. A row whose check did not run stays NOT_TESTED.
+
+| ID | Item | Decision | Evidence, trigger or reason |
+|---|---|---|---|
+| PF-01 | CDN | | |
+
+Totals: `<n>` built, `<n>` host provides, `<n>` prepared, `<n>` not applicable, `<n>` not tested.
+
 ## 5. Security summary
 
 | Area | Status | Evidence |

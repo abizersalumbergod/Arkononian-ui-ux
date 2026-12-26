@@ -33,6 +33,7 @@ Create or consolidate a design system: token architecture (primitive → semanti
 3. **Plan (stage 3).**
    - Read [design-tokens](../references/design-tokens.md): choose the tier structure and naming convention, the theming mechanism (`[data-theme]` attribute plus `prefers-color-scheme`), and the delivery format (CSS custom properties plus Tailwind v4 `@theme`).
    - Plan the component set from actual product needs; start with the components the primary journeys use. Read [interaction-design](../references/interaction-design.md) for the state list each component must cover.
+   - Baseline components: read [app-baseline](../references/app-baseline.md) and include the interface rows the system can carry (toast, both themes, form errors, undo, skeleton, empty state, keyboard behaviour, no layout shift), so every app on the system inherits them.
    - For consolidation, write a migration map: old value → new token, with the files affected.
    - Record the architecture in a [design decision record](../templates/design-decision-record.md).
    - **Exit check:** token tiers, naming, theme strategy, component list and (if consolidating) migration map exist.

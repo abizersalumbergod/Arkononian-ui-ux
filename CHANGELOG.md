@@ -2,6 +2,31 @@
 
 All notable changes to the `arkononion-ui-ux` skill. Dates are ISO 8601.
 
+## 0.5.0 — 2026-12-26
+
+### Added
+- App baseline: seventy items every site or app project carries, across speed, interface, security, reliability and operations. `routing/app-baseline.json` is the data; `references/app-baseline.md` holds the rules and generated tables (when each item is due, how to build it, how to prove it, its owner module). Every item ends as BUILT, HOST PROVIDES, PREPARED or NOT APPLICABLE. Eight scale items (Redis, read replicas, load balancing and similar) are prepared with a recorded trigger, not switched on for a small site.
+- Router output `scope` (`project`, `single-task`, `design-task`) and `baseline`. A project always gets the whole list, whatever its route; the router chooses items only for a single or design task.
+- The baseline is wired into SKILL.md rule 9 and the stage table, eight workflows, eight agents and the readiness report template. New role-based access control pattern in `security-hardening` and scroll position rules in `interaction-design`.
+- `build-docs.mjs --only baseline`; tests for the baseline and for each fix below.
+
+### Fixed
+- `skill-intake`: an MIT text with a Commons Clause was accepted as MIT; `LICENSE-MIT` and `LICENSE-APACHE` were not found; a nested licence could decide for the whole repository.
+- `design-read`: robots.txt rules after a blank or comment line were ignored; redirects were followed without asking the new host's robots.txt; stylesheets resolved against the address before the redirect; a robots.txt server error counted as permission; paths with spaces or `#` broke the browser pass.
+- Design analysis: `white`, `rgb()`, gradients and unresolved variables produced invalid colours; scoped packages lost their name.
+- `learn`: rule counts were never refreshed; a forgotten rule left its mistake hidden; an empty tier was stored as T0; non-Latin text was dropped from matching.
+- Memory store: different non-Latin summaries shared one fingerprint; "keyboard", "author" and similar words were redacted as secrets, while the token after `Authorization: Bearer` was not; a corrupt file was overwritten (it is now backed up first).
+- `template-library promote` left files of removed components behind; `vet` without a path scanned the current folder.
+- `agents plan` matched parts of words ("api" in "rapid"); unknown `--needs`, `--only` and non-numeric limits were ignored and are now usage errors.
+- `environment-audit` probes four commands at a time and no longer starts `where.exe` for each command.
+- SKILL.md left `learning-loop` out of the modules that always load.
+
+### Changed
+- Exit code 64 for the bad arguments above, where they were silently ignored before.
+
+### Not verified
+- The baseline has not yet been followed through a complete app build, and `design-read --url` was tested against local servers only.
+
 ## 0.4.1 — 2026-12-20
 
 ### Fixed

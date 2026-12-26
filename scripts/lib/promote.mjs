@@ -120,6 +120,7 @@ export async function promoteProject({ projectDir, name, read = null, storeDir, 
     await mkdir(path.dirname(dest), { recursive: true });
     await writeFile(dest, f.text);
   }
+  await rm(path.join(p.components, slug), { recursive: true, force: true }); // files of an earlier promotion that no longer exist in the site
   for (const e of entries) {
     const dest = path.join(p.components, slug, e._rel);
     await mkdir(path.dirname(dest), { recursive: true });
@@ -135,6 +136,7 @@ export async function promoteProject({ projectDir, name, read = null, storeDir, 
   if (read) await writeJson(path.join(siteDir, 'design-read.json'), read);
 
   const index = await readJsonSafe(p.templatesIndex, { version: 1, sites: [], components: [] });
+  if (!index || typeof index !== 'object' || Array.isArray(index)) throw new Error(`${p.templatesIndex} is not a template index; move it away and promote again`);
   index.version = 1;
   index.components = [...(index.components ?? []).filter((c) => c.site !== slug), ...entries];
   index.sites = [...(index.sites ?? []).filter((s) => s.slug !== slug), record];

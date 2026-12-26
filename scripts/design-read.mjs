@@ -9,6 +9,7 @@
 import { readFile, mkdir, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isMainModule, walk, relPosix } from './lib/fsutil.mjs';
 import { analyzeDesign, hexToRgb, renderDesignRead } from './lib/design-analyze.mjs';
@@ -30,9 +31,9 @@ export function robotsAllows(robotsText, urlPath, agent = 'arkononion-design-rea
   for (const raw of String(robotsText ?? '').split(/\r?\n/)) {
     const line = raw.replace(/#.*/, '').trim();
     const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
-    if (!m) { if (!line) cur = null; continue; }
+    if (!m) continue; // blank lines, comments and unknown text do not end a group (RFC 9309)
     const k = m[1].toLowerCase();
-    if (k === 'user-agent') { if (!cur || cur.rules.length) { cur = { agents: [], rules: [] }; groups.push(cur); } cur.agents.push(m[2].trim().toLowerCase()); }
+    if (k === 'user-agent') { if (!cur || cur.rules.length) { cur = { agents: [], rules: [] }; groups.push(cur); } if (m[2].trim()) cur.agents.push(m[2].trim().toLowerCase()); }
     else if (cur && (k === 'allow' || k === 'disallow')) cur.rules.push({ allow: k === 'allow', path: m[2].trim() });
   }
   const specific = groups.filter((g) => g.agents.some((a) => a !== '*' && agent.toLowerCase().includes(a)));
@@ -63,21 +64,47 @@ export async function collectProject(dir, { maxFiles = 1500 } = {}) {
 
 const PLATFORMS = [['next', /\/_next\/|__NEXT_DATA__/], ['nuxt', /__NUXT__|\/_nuxt\//], ['wordpress', /wp-content|wp-includes/], ['shopify', /cdn\.shopify\.com|Shopify\.theme/], ['webflow', /webflow\.com|data-wf-page/], ['framer', /framerusercontent|framer\.com\/m\//], ['squarespace', /squarespace/i], ['wix', /wixstatic|wixsite/], ['astro', /astro-island|\/_astro\//], ['gatsby', /___gatsby/], ['angular', /ng-version/], ['react', /data-reactroot|__reactFiber|react-dom/], ['vue', /data-v-[0-9a-f]{6}|__vue__/], ['svelte', /svelte-[a-z0-9]{5,}/]];
 
-async function fetchLimited(url, { timeout = 15000, max = 2_500_000 } = {}) {
-  const res = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,text/css,*/*;q=0.8' }, redirect: 'follow', signal: AbortSignal.timeout(timeout) });
+async function fetchLimited(url, { timeout = 15000, max = 2_500_000, redirect = 'follow' } = {}) {
+  const res = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,text/css,*/*;q=0.8' }, redirect, signal: AbortSignal.timeout(timeout) });
   const buf = Buffer.from(await res.arrayBuffer());
   return { res, text: buf.subarray(0, max).toString('utf8'), truncated: buf.length > max };
 }
 
-/** Fetch one public page and its same-origin stylesheets, honouring robots.txt. Scripts are not fetched. */
+const MAX_REDIRECTS = 5;
+
+/**
+ * Fetch one public page and its same-origin stylesheets, honouring robots.txt. Scripts are not fetched.
+ * Redirects are followed one at a time so that robots.txt is asked before every page request, on every host.
+ */
 export async function fetchSite(url) {
   let u;
   try { u = new URL(url); } catch { throw new UsageError(`not a valid URL: ${url}`); }
   if (!/^https?:$/.test(u.protocol)) throw new UsageError('only http and https URLs can be read');
   if (u.username || u.password) throw new UsageError('URLs with credentials are not accepted');
-  const robots = await fetchLimited(`${u.origin}/robots.txt`, { max: 200_000 }).then((r) => (r.res.ok ? r.text : '')).catch(() => '');
-  if (!robotsAllows(robots, u.pathname + u.search)) return { blocked: 'robots', origin: u.origin };
-  const main = await fetchLimited(u.href);
+  const robotsByOrigin = new Map();
+  // A missing robots.txt (4xx) allows reading; a server error means "not now" (RFC 9309 section 2.3.1).
+  const robotsFor = async (origin) => {
+    if (!robotsByOrigin.has(origin)) {
+      const r = await fetchLimited(`${origin}/robots.txt`, { max: 500_000 }).catch((e) => { throw new Error(`cannot reach ${origin}: ${e.cause?.code ?? e.message}`); });
+      robotsByOrigin.set(origin, r.res.ok ? r.text : r.res.status >= 500 ? null : '');
+    }
+    return robotsByOrigin.get(origin);
+  };
+  let main;
+  for (let hop = 0; ; hop++) {
+    const rules = await robotsFor(u.origin);
+    if (rules === null) return { blocked: 'robots-unavailable', origin: u.origin };
+    if (!robotsAllows(rules, u.pathname + u.search)) return { blocked: 'robots', origin: u.origin };
+    main = await fetchLimited(u.href, { redirect: 'manual' });
+    const next = [301, 302, 303, 307, 308].includes(main.res.status) ? main.res.headers.get('location') : null;
+    if (!next) break;
+    if (hop >= MAX_REDIRECTS) throw new Error(`more than ${MAX_REDIRECTS} redirects from ${url}`);
+    const to = new URL(next, u.href);
+    if (!/^https?:$/.test(to.protocol)) throw new Error(`redirect to an unsupported address: ${to.protocol}`);
+    to.username = ''; to.password = '';
+    u = to;
+  }
+  const robots = await robotsFor(u.origin);
   if (!main.res.ok) throw new Error(`HTTP ${main.res.status} for ${u.href}`);
   const html = main.text;
   const files = [{ path: 'index.html', text: html }];
@@ -90,7 +117,7 @@ export async function fetchSite(url) {
     if (su.origin === u.origin && !robotsAllows(robots, su.pathname)) continue;
     try {
       const r = await fetchLimited(su.href, { max: 1_000_000 });
-      if (r.res.ok) { files.push({ path: `css/${su.hostname}${su.pathname}`.replace(/\/+/g, '/'), text: googleFonts ? `/* ${su.href} */ @import url("${su.href}");` : r.text }); sheets.push(su.href); }
+      if (r.res.ok && new URL(r.res.url || su.href).origin === su.origin) { files.push({ path: `css/${su.hostname}${su.pathname}`.replace(/\/+/g, '/'), text: googleFonts ? `/* ${su.href} */ @import url("${su.href}");` : r.text }); sheets.push(su.href); }
     } catch { /* an unreachable stylesheet only narrows the read */ }
   }
   const hosts = new Set();
@@ -202,7 +229,7 @@ export async function designRead(opts) {
   if (opts.browser) {
     if (!browserTarget) read.measured = { blocked: 'no page to render: pass --html, --url, or a project with an index.html' };
     else {
-      try { read.measured = await browserMeasure(/^https?:/.test(browserTarget) ? browserTarget : `file:///${browserTarget.replace(/\\/g, '/')}`, { projectDir: opts.project, screenshotDir: opts.screenshots }); }
+      try { read.measured = await browserMeasure(/^https?:/.test(browserTarget) ? browserTarget : pathToFileURL(browserTarget).href, { projectDir: opts.project, screenshotDir: opts.screenshots }); }
       catch (e) { read.measured = { blocked: `browser pass failed: ${String(e.message).split('\n')[0]}` }; }
     }
     if (read.measured?.blocked) read.limits.push(`Browser pass did not run: ${read.measured.blocked}.`);
@@ -243,8 +270,11 @@ export async function main(argv) {
       process.stdout.write(`${JSON.stringify(compareReads(a, b), null, 2)}\n`);
       return EXIT.OK;
     }
-    const r = await designRead({ project: v.project, url: v.url, html: v.html, browser: v.browser, screenshots: v.screenshots, maxFiles: v['max-files'] ? Number(v['max-files']) : undefined });
-    if (r.blocked) { process.stderr.write(`robots.txt at ${r.origin} disallows this path for automated readers; nothing was fetched beyond robots.txt. Ask the site owner or read it manually.\n`); return EXIT.ROBOTS; }
+    const maxFiles = v['max-files'] === undefined ? undefined : Number(v['max-files']);
+    if (maxFiles !== undefined && !(Number.isInteger(maxFiles) && maxFiles > 0)) throw new UsageError('--max-files must be a whole number above 0');
+    const r = await designRead({ project: v.project, url: v.url, html: v.html, browser: v.browser, screenshots: v.screenshots, maxFiles });
+    if (r.blocked === 'robots-unavailable') { process.stderr.write(`robots.txt at ${r.origin} answered with a server error, so the site's rules are unknown and the page was not read. Try again later.\n`); return EXIT.ROBOTS; }
+    if (r.blocked) { process.stderr.write(`robots.txt at ${r.origin} disallows this path for automated readers; the page was not read. Ask the site owner or read it manually.\n`); return EXIT.ROBOTS; }
     const name = v.name ?? r.read.source.ref;
     const md = renderDesignRead(r.read, { name, readAt: r.read.source.readAt.slice(0, 10) });
     if (v.out) {

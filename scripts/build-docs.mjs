@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Generates derived documentation so it can never drift from its sources:
 //   references/capability-registry.md  <- references/capability-registry.json
+//   references/app-baseline.md (tables)  <- routing/app-baseline.json
 //   MASTER_INSTRUCTIONS.md              <- SKILL.md + every module's "## Decision rules" + every workflow's "## Steps"
-// Usage: node scripts/build-docs.mjs [--root <skill-dir>] [--only registry|master] [--check]
+// Usage: node scripts/build-docs.mjs [--root <skill-dir>] [--only registry|baseline|master] [--check]
 //   --check  write nothing; exit 1 if a generated file is missing or stale.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -10,10 +11,10 @@ import { fileURLToPath } from 'node:url';
 
 const HELP = `build-docs.mjs — regenerate derived docs for the arkononion-ui-ux skill
 
-Usage: node scripts/build-docs.mjs [--root <skill-dir>] [--only registry|master] [--check]
+Usage: node scripts/build-docs.mjs [--root <skill-dir>] [--only registry|baseline|master] [--check]
 
   --root <dir>   skill directory (default: the parent of this scripts/ folder)
-  --only <name>  generate only "registry" or "master"
+  --only <name>  generate only "registry", "baseline" or "master"
   --check        do not write; exit 1 when a generated file is missing or out of date
   --help         show this help
 
@@ -29,7 +30,7 @@ const MODULE_ORDER = [
   'delivery-orchestration', 'review-and-handoff', 'repo-guardrails', 'agent-writing', 'lean-code', 'prose-humanizing',
   'terse-mode', 'copywriting', 'seo-and-discoverability', 'site-structure-and-content', 'conversion-optimization',
   'positioning-and-research', 'measurement-and-tracking', 'launch-and-distribution', 'growth-channels',
-  'production-readiness', 'security-hardening', 'api-protection', 'database-integrity', 'backend-performance', 'scalability-and-reliability', 'devsecops-and-deployment', 'observability-and-alerting', 'load-and-qa-testing', 'privacy-and-compliance',
+  'app-baseline', 'production-readiness', 'security-hardening', 'api-protection', 'database-integrity', 'backend-performance', 'scalability-and-reliability', 'devsecops-and-deployment', 'observability-and-alerting', 'load-and-qa-testing', 'privacy-and-compliance',
   'quality-gates', 'skill-audit',
   'reverse-engineering', 'skill-internalization', 'learning-loop', 'design-reading-and-templates', 'agent-orchestration', 'tooling-and-plugins',
 ];
@@ -48,8 +49,8 @@ function parseArgs(argv) {
     else if (a === '--only') opts.only = argv[++i];
     else { console.error(`Unknown argument: ${a}\n\n${HELP}`); process.exit(2); }
   }
-  if (opts.only && !['registry', 'master'].includes(opts.only)) {
-    console.error('--only must be "registry" or "master"'); process.exit(2);
+  if (opts.only && !['registry', 'baseline', 'master'].includes(opts.only)) {
+    console.error('--only must be "registry", "baseline" or "master"'); process.exit(2);
   }
   return opts;
 }
@@ -145,6 +146,36 @@ export function renderRegistry(root) {
   return out.join('\n');
 }
 
+const BASELINE_START = '<!-- BASELINE:START (generated from routing/app-baseline.json) -->';
+const BASELINE_END = '<!-- BASELINE:END -->';
+
+/** references/app-baseline.md with its tables rebuilt from routing/app-baseline.json. */
+export function renderBaseline(root) {
+  const data = JSON.parse(read(join(root, 'routing', 'app-baseline.json')));
+  const md = read(join(root, 'references', 'app-baseline.md'));
+  const start = md.indexOf(BASELINE_START);
+  const end = md.indexOf(BASELINE_END);
+  if (start === -1 || end < start) throw new Error('references/app-baseline.md: the BASELINE:START and BASELINE:END markers are missing');
+  const out = [BASELINE_START, ''];
+  let n = 0;
+  for (const [when, info] of Object.entries(data.when)) {
+    const items = data.items.filter((i) => i.when === when);
+    if (!items.length) continue;
+    n += 1;
+    out.push(`### ${n}. ${info.label} (from T${info.minTier}, ${items.length} items)`, '');
+    for (const g of data.groups) {
+      const rows = items.filter((i) => i.id.startsWith(`${g.id}-`));
+      if (!rows.length) continue;
+      const trigger = rows.some((r) => r.trigger);
+      out.push(`**${g.title}**`, '');
+      out.push(`| ID | Item | Build |${trigger ? ' Switch on when |' : ''} Check | Detail |`, `|---|---|---|${trigger ? '---|' : ''}---|---|`);
+      for (const r of rows) out.push(`| ${r.id} | ${cell(r.title)} | ${cell(r.build)} |${trigger ? ` ${cell(r.trigger)} |` : ''} ${cell(r.check)} | [${r.module}](${r.module}.md) |`);
+      out.push('');
+    }
+  }
+  return `${md.slice(0, start)}${out.join('\n')}${md.slice(end)}`;
+}
+
 export function renderMaster(root) {
   const skill = read(join(root, 'SKILL.md'));
   const body = skill.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
@@ -193,6 +224,10 @@ function main() {
   if (!existsSync(join(opts.root, 'SKILL.md'))) { console.error(`No SKILL.md in ${opts.root}`); process.exit(1); }
   const jobs = [];
   if (!opts.only || opts.only === 'registry') jobs.push(['references/capability-registry.md', () => renderRegistry(opts.root)]);
+  // Before master, so the consolidated file never reads stale tables. Small packages may have no baseline.
+  if (opts.only === 'baseline' || (!opts.only && existsSync(join(opts.root, 'routing', 'app-baseline.json')))) {
+    jobs.push(['references/app-baseline.md', () => renderBaseline(opts.root)]);
+  }
   if (!opts.only || opts.only === 'master') {
     jobs.push(['MASTER_INSTRUCTIONS.md', () => {
       const { text, missing } = renderMaster(opts.root);

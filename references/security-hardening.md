@@ -65,6 +65,31 @@ Build the matrix from the endpoint inventory ([api-protection](api-protection.md
 
 Also test: function-level access (a low role calling an admin route directly, BFLA), property-level access (writing `role` or `isAdmin` in a body, reading `passwordHash` in a response, BOPLA), and workflow abuse (skipping a payment step, reusing a coupon, replaying a one-time link).
 
+**Role-based access control, the default shape.** Code asks for a permission, never for a role name. Roles are only a named set of permissions, kept in one server module, so a new role is a data change and not a search through handlers.
+
+```ts
+// server/permissions.ts: the only place that knows what a role may do
+const ROLES = {
+  viewer: ['order:read'],
+  editor: ['order:read', 'order:write'],
+  admin: ['order:read', 'order:write', 'order:refund', 'member:manage'],
+} as const;
+type Role = keyof typeof ROLES;
+export type Permission = (typeof ROLES)[Role][number];
+
+export function can(user: { role: string } | null, permission: Permission): boolean {
+  if (!user || !Object.hasOwn(ROLES, user.role)) return false; // unknown role: deny
+  return (ROLES[user.role as Role] as readonly string[]).includes(permission);
+}
+
+// in a handler: the permission first, then the record (rule 7)
+if (!can(user, 'order:refund')) return forbidden();
+const order = await db.order.findFirst({ where: { id, tenantId: user.tenantId } });
+if (!order) return notFound();
+```
+
+The role comes from the server session or the database, never from the request body or an unverified token claim. A role change takes effect on the next request (re-read it, or end the session). Only a role that may manage members can assign roles, nobody can raise their own, and each change is written to the audit log. The interface may hide what `can()` refuses, as a courtesy. Test the matrix with every role against every permission, including an unknown role.
+
 ### 4. Attack classes: what to look for, what fixes it
 
 | Class | Looks like in code | Fix | Test |
