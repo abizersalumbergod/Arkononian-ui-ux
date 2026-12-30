@@ -113,6 +113,18 @@ Brief-to-official-system map (install the package, do not hand-recreate it): Mic
 | Fire-and-forget | `fetch` in the event handler |
 | Logging/analytics after response | `after()` |
 
+**Cancel outdated requests.** Pass the `signal` the library gives (`queryFn: ({ signal }) => fetch(url, { signal })` in TanStack Query) or keep one `AbortController` per input and abort it before the next call and on unmount. An `AbortError` is not an error to show. Aborting stops the browser waiting and not always the server working, so also compare a request number before using an answer. Never abort a write to "undo" it: it may already have happened. Pattern: "Debounced, race-safe search" in [interaction-design](interaction-design.md).
+
+**Offline, in three levels.** Choose by how the app is used and record the choice.
+
+| Level | For | Build |
+|---|---|---|
+| 1. Survive | Every app | A calm "You are offline" notice, typed input kept, retry on reconnect. `navigator.onLine` only hints; a failed request is the truth |
+| 2. Open | Content sites and apps people return to | A service worker precaches the shell and an offline page; public pages are network-first with a timeout, hashed assets cache-first |
+| 3. Work | Apps used on the move or all day | Records in IndexedDB, changes in an outbox with an idempotency key each, sent in order on reconnect, a visible "waiting to sync" state, and a rule for conflicts (the version check from ETags, then ask the person) |
+
+Use the framework's or Workbox's service worker and not a hand-written one. A bad service worker keeps serving an old site: show "Update available", serve the worker file with `no-cache`, and keep a tested version that unregisters itself. Never cache sign-in, payment or other people's data; clear caches and IndexedDB on sign-out. Do not rely on background sync, since not every browser has it: also send when the app opens.
+
 ### 6. Project structure (App Router default — mirror the existing layout if one exists)
 
 ```

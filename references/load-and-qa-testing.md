@@ -87,6 +87,19 @@ One row per run; keep the raw output file.
 
 Kill one instance; restart the database or fail over; flush the cache; add latency or errors to a dependency (a proxy or a stub); block the queue consumer; expire a credential; fill a disk to a safe limit; deploy a bad build and roll back. Record the error rate during the fault, the time to detect (alert), and the time to recover.
 
+**A chaos test is an experiment.** Write the hypothesis first ("with one of two instances gone, checkout errors stay under 1 percent"), name the metric that shows normal, limit the reach to one service or a small share, set the stop condition and try the stop switch, then inject one fault at a time. A surprise becomes an issue with a regression test. Start in staging with traffic running; a system with a known weakness gets the fix before the experiment. Production needs the user's written approval, working alerts and someone watching. Only test systems the user owns, never a provider's service itself: put the fault in the client or a proxy.
+
+### 7. API contract tests
+
+| Side | What to test |
+|---|---|
+| Own API, one codebase | Shared types plus runtime validation of responses in tests; no extra tool needed |
+| Own API, separate clients | An OpenAPI file in the repository; tests validate real responses against it; a diff tool (for example `oasdiff`) fails CI on a breaking change |
+| Several teams or services | Consumer-driven contracts (Pact): each consumer records what it uses and the provider verifies it before a deploy |
+| Outside API | Recorded responses, scrubbed of personal data and keys, as fixtures, plus a small scheduled test against the provider's sandbox to notice drift |
+
+Breaking: removing or renaming a field, a new required input, a narrower type, a changed status code or error code. Not breaking: a new optional input or a new response field, provided clients ignore fields they do not know. When a break is needed, add the new shape beside the old, move the clients, then remove it.
+
 ## Implementation
 
 **k6 load script (arrival-rate model, thresholds, grouped requests)**

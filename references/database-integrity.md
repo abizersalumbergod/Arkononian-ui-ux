@@ -56,6 +56,10 @@ Keeping stored data correct, owned by the right person, safe under concurrent wr
 | Cross-request invariant too complex for one statement | `SERIALIZABLE` transaction with bounded retry on serialisation failure |
 | Duplicate submissions (double click, retry) | Idempotency key table ([api-protection](api-protection.md) §5) |
 
+**Splitting reads and writes (CQRS), in steps.** Stop at the first step that solves the measured problem. (1) Separate functions: commands change data and enforce the rules; queries only read and return the shape a screen needs. This costs nothing and is the prepared state. (2) A view or materialised view for the heavy screens. (3) A read replica for queries that accept lag. (4) A separate read model (table, search index) filled from an outbox in the same transaction as the write, with idempotent consumers, a lag metric and a rebuild command. From step 3 on, show people their own change at once: read that record from the primary. Event sourcing is a different decision and is not needed for any of this.
+
+**Sharding is the last step.** First: indexes, query fixes, batching, archiving, a bigger machine, replicas, partitioning, and moving one large feature to its own database. Every one of those can be undone more easily. If it is still needed: the shard key is the tenant or user id, present in every query and unique key; a directory table maps tenant to shard, so one can be moved; ids are unique everywhere (UUIDv7 or similar); transactions and joins across shards are designed out; migrations, backups and restores run per shard. Prefer a database that does this itself over hand-written routing, and rehearse moving a tenant both ways before production.
+
 ### 3. Migration safety (Postgres terms; adapt for other engines)
 
 | Operation | Safe approach | Unsafe approach |

@@ -14,9 +14,9 @@ const read = (f) => readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\
 const data = JSON.parse(read('routing/app-baseline.json'));
 const PROJECT_MODULE = 'references/app-baseline.md';
 
-test('seventy items, unique ids, complete rows, existing owner modules', () => {
-  assert.equal(data.items.length, 70);
-  assert.equal(new Set(data.items.map((i) => i.id)).size, 70);
+test('ninety-seven items, unique ids, complete rows, existing owner modules', () => {
+  assert.equal(data.items.length, 97); // a deliberate number: an item must not vanish unnoticed
+  assert.equal(new Set(data.items.map((i) => i.id)).size, data.items.length);
   const groups = new Set(data.groups.map((g) => g.id));
   for (const i of data.items) {
     assert.ok(groups.has(i.id.split('-')[0]), `${i.id}: unknown group`);
@@ -41,8 +41,8 @@ test('every project gets the whole baseline, whatever the route', () => {
     primaries.add(r.primary);
     assert.equal(r.scope, 'project', `${prompt}: ${r.scope}`);
     assert.equal(r.baseline.apply, 'all', prompt);
-    assert.equal(r.baseline.count, 70, prompt);
-    assert.equal(Object.values(r.baseline.due).flat().length, 70, prompt);
+    assert.equal(r.baseline.count, data.items.length, prompt);
+    assert.equal(Object.values(r.baseline.due).flat().length, data.items.length, prompt);
     assert.ok(r.modules.includes(PROJECT_MODULE), prompt);
   }
   assert.ok(primaries.size >= 4, `routes covered: ${[...primaries].join(', ')}`);
@@ -53,12 +53,36 @@ test('single and design tasks get only the items they touch', () => {
     const r = route(prompt);
     assert.equal(r.scope, scope, prompt);
     assert.equal(r.baseline.apply, 'touched', prompt);
-    assert.ok(r.baseline.items.length > 0 && r.baseline.items.length < 70, `${prompt}: ${r.baseline.items.length}`);
+    assert.ok(r.baseline.items.length > 0 && r.baseline.items.length < data.items.length / 2, `${prompt}: ${r.baseline.items.length}`);
     assert.equal(r.baseline.count, r.baseline.items.length, prompt);
   }
   const form = route('Add a contact form to our site').baseline.items.map((i) => i.title.toLowerCase()).join(' | ');
   assert.match(form, /form/);
   assert.match(form, /validation/);
+});
+
+test('each short request from the second list is a task that carries its own item', () => {
+  const asks = {
+    'SEC-17': 'Add passkeys to my app', 'SEC-18': 'Scan my code for secrets', 'SEC-19': 'Scan uploads for malware', 'SEC-20': 'Sign my container images',
+    'SEC-21': 'Rotate the encryption keys', 'SEC-22': 'Give services minimum access', 'SEC-23': 'Add bot detection',
+    'RE-17': 'Split reads and writes (CQRS)', 'RE-18': 'Add distributed locks', 'RE-19': 'Shard my database', 'RE-20': 'Limit jobs running at once',
+    'RE-21': 'Broadcast WebSocket messages', 'RE-22': 'Put an API gateway in front',
+    'OP-11': 'Set an SLO and an error budget', 'OP-12': 'Run chaos tests', 'OP-13': 'Add API contract tests', 'OP-14': 'Use blue-green deployment', 'OP-15': 'Set my RTO and RPO',
+    'PF-16': 'Add ETags to my API', 'PF-17': 'Cancel outdated requests', 'PF-18': 'Batch the database writes', 'PF-19': 'Run EXPLAIN ANALYZE on queries',
+    'UX-14': 'Add an offline mode', 'UX-15': 'Warn about unsaved changes', 'UX-16': 'Say why a button is disabled', 'UX-17': 'Add a version history', 'UX-18': 'Add a notification inbox',
+  };
+  assert.equal(Object.keys(asks).length, 27);
+  for (const [id, prompt] of Object.entries(asks)) {
+    const r = route(prompt);
+    assert.notEqual(r.scope, 'project', prompt);
+    assert.ok(r.baseline.items?.some((i) => i.id === id), `${prompt}: ${id} missing from ${r.baseline.items?.map((i) => i.id).join(', ')}`);
+  }
+});
+
+test('the new task words do not turn a project into a task', () => {
+  for (const prompt of ['Give me a website for my bakery', 'Use Next.js to build a store', 'Sign up platform for volunteers, build the app', 'Put together a portfolio site', 'Build an app with passkeys and an offline mode']) {
+    assert.equal(route(prompt).scope, 'project', prompt);
+  }
 });
 
 test('a broken baseline is an error, never an empty list', async () => {

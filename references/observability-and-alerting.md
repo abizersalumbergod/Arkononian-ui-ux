@@ -51,6 +51,8 @@ Redact keys matching (case-insensitive) `authorization`, `cookie`, `set-cookie`,
 
 Define an availability SLO and a latency SLO per critical journey, for example 99.5 percent of checkout requests succeed and 95 percent finish under 800 ms over 28 days. The error budget is the allowed failure. Alert on how fast it is spent: a fast burn (about fourteen times the normal rate over one hour) and a moderate burn (about six times over six hours) page; a slow burn (about the normal rate over three days) opens a ticket. Use multi-window rules so a brief blip does not page.
 
+**Setting one.** Pick two or three journeys that matter to people, not to servers. Measure four weeks first, or start modestly: 99.5 percent allows about 3 hours 20 minutes of full failure in 28 days, 99.9 percent about 40 minutes. Count at the edge: good requests divided by valid requests; for low traffic use a scheduled journey, since one failure in ten requests says little. **Policy, agreed with the user:** budget left, ship normally; half spent early, look at the causes; spent, only fixes and reliability work ship until it recovers. An objective that nobody acts on is decoration. Never promise customers (an SLA) more than the internal objective.
+
 ### 4. Alert catalogue
 
 | Alert | Severity | Condition (starting values) | First action |

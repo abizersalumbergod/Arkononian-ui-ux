@@ -90,6 +90,12 @@ How a site or app keeps working as traffic grows and when parts fail: choosing w
 | Workers | Health check, graceful stop that finishes or requeues, resource limits |
 | Metrics | Depth, age of the oldest message, processing time, failure rate, dead-letter count |
 
+**How many jobs at once.** Start from the tightest resource: `cap = min(free database connections / connections per job, free memory / peak memory per job, provider rate limit x average job seconds)`, across all workers and not per worker. Give slow and fast jobs separate queues so exports do not hold up emails. Add a cap per customer. Raise the cap only while throughput rises and the error rate does not.
+
+**Distributed locks.** Ask first whether the database already solves it: a unique constraint, an atomic update or `for update skip locked` ([database-integrity](database-integrity.md) §2) needs no lock service. For "one instance at a time", Postgres `pg_try_advisory_xact_lock(key)` frees itself when the transaction ends and also works with a transaction-mode pooler; keep such transactions short. With Redis, `SET lock:<name> <random> NX PX <ttl>` and release only if the value is still yours (a small Lua script), renewing during long work. A lock with an expiry can be lost during a pause, so two holders are possible: give each holder a rising number (fencing token) and let the protected store refuse an older one, or make the work safe to run twice. A lock saves duplicate work; it does not replace a constraint.
+
+**WebSocket broadcast.** Each instance knows only its own connections, so a message is published to a shared channel (Redis pub/sub, Postgres `NOTIFY` for small payloads, or a managed realtime service) and every instance forwards it to its own clients. Check access when a client subscribes and again when its rights change; check the `Origin` header at connect. These channels do not store messages: give each one an increasing id, and after a reconnect the client asks for everything after the last id it saw. Send a ping about every 30 seconds, cap the buffer per slow client, and reconnect with jitter so a deploy does not bring everyone back in the same second. For one-way updates, server-sent events are simpler.
+
 ### 7. Failure-scenario matrix
 
 | Failure | Expected behaviour | Evidence to collect |

@@ -61,7 +61,7 @@ The map of this package's own craft modules: engineering discipline, lean code, 
 | Analytics, conversion tracking, attribution, experiments | [measurement-and-tracking](measurement-and-tracking.md) |
 | A launch, release notes, social, community, press | [launch-and-distribution](launch-and-distribution.md) |
 | Email, texts, ads, sales material, retention, loops | [growth-channels](growth-channels.md) |
-| What every site or app must carry (seventy items) | [app-baseline](app-baseline.md) |
+| What every site or app must carry (the full list) | [app-baseline](app-baseline.md) |
 | A site or app made production-ready and safe by default | [production-readiness](production-readiness.md) |
 | Attack surface, authentication, vulnerabilities | [security-hardening](security-hardening.md) |
 | Endpoints, rate limits, webhooks, idempotency | [api-protection](api-protection.md) |

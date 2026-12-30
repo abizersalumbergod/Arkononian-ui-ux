@@ -79,6 +79,8 @@ Starting values; tune them with real traffic and record the final numbers in the
 
 Implementation choices: platform firewall or rate rules (Vercel, Cloudflare), a shared counter store (Redis, Postgres, a managed limiter such as `@upstash/ratelimit`, or `rate-limiter-flexible`), never an in-memory counter on a multi-instance deployment (each instance counts alone). A managed limiter or CAPTCHA is a new external service: ask first ([SKILL.md §1](../SKILL.md)).
 
+**Bot detection, in layers.** Add the next layer only where abuse gets through: (1) the limits above; (2) a honeypot field and a minimum fill time on public forms; (3) the host's or CDN's bot rules; (4) an invisible challenge (Cloudflare Turnstile, or the host's equivalent) whose token the server verifies with the provider, checking the action, the hostname and single use; (5) a second step for risky sign-ins. A check that runs only in the browser stops nobody. Decide what happens when the provider is down: usually fall back to stricter limits, so that people can still sign in. Never rely on a puzzle that some people cannot solve ([accessibility](accessibility.md), WCAG 3.3.8). Let verified search crawlers read public pages. Log the decision, not the person's fingerprint, and name the provider in the privacy notice.
+
 ### 4. Status codes and error shape
 
 | Situation | Status |
@@ -115,7 +117,15 @@ For `POST` operations a client may retry (payments, orders, signups): the client
 
 **Outbound.** Sign payloads with a per-subscriber secret and a timestamp, send an event id, retry with exponential backoff and jitter up to a limit, disable endpoints that fail for days, and never send to private or metadata addresses ([security-hardening](security-hardening.md) SSRF row).
 
-### 7. OWASP API Security Top 10 (2023) mapping
+### 7. API gateway
+
+One entry in front of several services, for work that is the same for all of them: TLS, routing, token verification, coarse limits and quotas per key, request ids, request size, access logs. It is worth its cost with two or more services or with outside developers; a single app gets the same from one middleware, and a managed host already has an edge.
+
+- The service behind it still validates input and checks access to the record. The gateway knows who is calling and not which rows they own.
+- Services accept traffic only from the gateway (private network, mutual TLS or a signed header) and strip identity headers that arrive from outside.
+- The gateway is on the path of every request: run more than one instance, keep business rules out of it, keep its configuration in the repository, and set its timeout just above the service's.
+
+### 8. OWASP API Security Top 10 (2023) mapping
 
 | Risk | Where it is handled |
 |---|---|

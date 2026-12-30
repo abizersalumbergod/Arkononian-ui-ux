@@ -125,7 +125,10 @@ Rules for building dashboards, admin panels and SaaS apps whose job is to help p
 | Optimistic updates | only for reversible, low-risk, high-success edits (toggles, renames); roll back and explain on failure. Never optimistic for payments, permissions, deletes of shared data |
 | Concurrent edits | send version or ETag with `If-Match`; on 412/409 show a conflict view (theirs vs yours, keep both inputs), never silent overwrite (RFC 9110) |
 | Tenant isolation | server-side scoping by session tenant on every query and mutation; cache keys include tenant id |
+| Version history | see below; an audit log answers "who did it", versions let people go back |
 | Audit | record who changed what and when for business-critical objects; show "Last edited by" in the detail view |
+
+**Version history.** One row per saved version: record id, number, author, time, an optional name, and the full content (simplest; store differences only when size is a measured problem). Write it in the same transaction as the change, with a unique (record, number). Join autosaves of one person within a few minutes into one version. The panel lists versions with author and time, previews one read-only, and shows what changed in words or highlights that do not depend on colour alone. Restore copies the old content into a new version, so it can be undone; when the shape of the data has changed since, migrate it on read. Versions follow the access rules of the record, are deleted with it when a person asks for erasure ([privacy-and-compliance](privacy-and-compliance.md)), and have a stated retention.
 
 ### Drill-downs and detail drawers
 

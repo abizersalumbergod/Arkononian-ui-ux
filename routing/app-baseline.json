@@ -183,7 +183,7 @@
       "title": "No duplicate API requests",
       "when": "core",
       "module": "frontend-architecture",
-      "build": "One query cache per app (TanStack Query, SWR or the framework cache) shares requests with the same key. Submit buttons lock while pending; stale requests are aborted.",
+      "build": "One query cache per app (TanStack Query, SWR or the framework cache) shares requests with the same key. Submit buttons lock while pending.",
       "check": "Mount the same data twice and double-click submit; each produces one request.",
       "patterns": [
         "\\bduplicate (api )?(requests?|calls?)\\b",
@@ -256,6 +256,60 @@
         "\\bredis\\b",
         "\\bshared cache\\b",
         "\\bcach(e|ing)\\b"
+      ]
+    },
+    {
+      "id": "PF-16",
+      "title": "ETags on the API",
+      "when": "server",
+      "module": "backend-performance",
+      "build": "Cacheable `GET` responses carry an `ETag` made from a version or a hash; a matching `If-None-Match` gets an empty `304`. Updates to shared records require `If-Match`. Check access before answering 304.",
+      "check": "Request twice, the second time with `If-None-Match`: 304 with no body. Change the record: 200 and a new tag.",
+      "patterns": [
+        "\\be-?tags?\\b",
+        "\\b(if-none-match|if-match|conditional requests?)\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|graphql|trpc)\\b"
+      ]
+    },
+    {
+      "id": "PF-17",
+      "title": "Outdated requests cancelled",
+      "when": "core",
+      "module": "frontend-architecture",
+      "build": "When the person types on, changes a filter or leaves the page, the earlier request is aborted (`AbortController`, or the query library's signal) and a late answer never replaces a newer one. Writes are not cancelled this way.",
+      "check": "Type fast on a slow connection; old requests show as cancelled and the results match the last input.",
+      "patterns": [
+        "\\bcancel\\w* (\\w+ ){0,3}(requests?|fetch(es)?|calls?)\\b",
+        "\\babort\\w*\\b",
+        "\\b(outdated|stale) (requests?|responses?|results?)\\b",
+        "\\b(search|filters?|autocomplete|type[\\s-]?ahead)\\b"
+      ]
+    },
+    {
+      "id": "PF-18",
+      "title": "Batched database writes",
+      "when": "data",
+      "module": "backend-performance",
+      "build": "Many rows are written with one multi-row statement per 500-1,000 rows inside a transaction, not one statement per row. High-volume events are buffered and flushed by size or time; money and orders are never buffered in memory.",
+      "check": "Import 10,000 rows: the statement count is in the tens, and a bad row fails in the documented way.",
+      "patterns": [
+        "\\bbatch\\w*\\b",
+        "\\bbulk (inserts?|writes?|updates?|imports?)\\b",
+        "\\b(imports?|csv)\\b"
+      ]
+    },
+    {
+      "id": "PF-19",
+      "title": "EXPLAIN ANALYZE on queries",
+      "when": "data",
+      "module": "backend-performance",
+      "build": "The queries behind each critical screen, and the slowest from `pg_stat_statements`, are run through `EXPLAIN (ANALYZE, BUFFERS)` with realistic data before launch, and the plans are kept. It runs the statement: wrap a write in a transaction and roll back.",
+      "check": "The report holds a plan per critical query, with no unexplained sequential scan on a large table.",
+      "patterns": [
+        "\\bexplain analy[sz]e\\b",
+        "\\bquery plans?\\b",
+        "\\b(slow|optimi[sz]e) (\\w+ ){0,2}quer(y|ies)\\b",
+        "\\b(database|sql) (performance|quer(y|ies))\\b"
       ]
     },
     {
@@ -421,6 +475,73 @@
         "\\berror boundar(y|ies)\\b",
         "\\b(crash(es|ing)?|white screen)\\b",
         "\\bwidgets?\\b"
+      ]
+    },
+    {
+      "id": "UX-14",
+      "title": "Offline mode",
+      "when": "core",
+      "module": "frontend-architecture",
+      "build": "Every app notices a lost connection, says so, keeps what was typed and tries again. An app people work in also opens from a service worker with the last data and queues changes. A content site needs only a friendly offline page.",
+      "check": "Go offline in the browser tools: reload, type, submit, reconnect. Nothing is lost or sent twice, and signing out clears stored private data.",
+      "patterns": [
+        "\\boffline\\b",
+        "\\bservice[\\s-]?workers?\\b",
+        "\\bpwas?\\b",
+        "\\b(lost|no|slow|bad) (connection|internet|network)\\b"
+      ]
+    },
+    {
+      "id": "UX-15",
+      "title": "Unsaved changes warning",
+      "when": "core",
+      "module": "dashboard-engineering",
+      "build": "Leaving an edited form or editor (link, Back, closing the tab or drawer) asks first, or the draft is saved by itself. No warning when nothing changed or after saving.",
+      "check": "Edit, then try each way out: all ask. Save, then leave: none asks.",
+      "patterns": [
+        "\\bunsaved\\b",
+        "\\b(drafts?|auto[\\s-]?save|editors?)\\b",
+        "\\b(edit|settings|profile) (forms?|pages?|screens?|panels?)\\b",
+        "\\blos(e|es|ing) (\\w+ ){0,2}(changes|work|edits)\\b"
+      ]
+    },
+    {
+      "id": "UX-16",
+      "title": "Reason shown for a disabled button",
+      "when": "core",
+      "module": "interaction-design",
+      "build": "A button that cannot be used says why in visible text next to it (\"Add a title to publish\") and what would enable it. It stays focusable with `aria-disabled` and is linked to the reason. A submit button for an incomplete form stays enabled and shows the errors.",
+      "check": "Reach each disabled button by keyboard and by touch; the reason is visible and announced.",
+      "patterns": [
+        "\\bdisabled?\\b",
+        "\\bbuttons?\\b",
+        "\\bgr[ae]yed[\\s-]out\\b"
+      ]
+    },
+    {
+      "id": "UX-17",
+      "title": "Version history",
+      "when": "data",
+      "module": "dashboard-engineering",
+      "build": "Content people edit keeps its versions: who, when, what changed, a preview, and a restore that adds a new version instead of erasing later ones. Say how long versions are kept. No editable content: NOT APPLICABLE.",
+      "check": "Edit three times, restore the first: its content is back and all four versions remain. A person without access sees none.",
+      "patterns": [
+        "\\b(version|revision|edit|change) histor(y|ies)\\b",
+        "\\b(revisions?|versioning)\\b",
+        "\\b(previous|older|earlier) versions?\\b"
+      ]
+    },
+    {
+      "id": "UX-18",
+      "title": "Notification inbox",
+      "when": "data",
+      "module": "interaction-design",
+      "build": "Events that matter later are stored per person and shown in an inbox: unread count, mark one or all as read, a link to the source, and settings per type and channel. A toast is never the only record. No accounts or events: NOT APPLICABLE.",
+      "check": "Trigger an event while signed out; it is waiting after sign-in, opens the right record, and the unread count agrees on two devices.",
+      "patterns": [
+        "\\bnotifications?\\b",
+        "\\b(inbox|notification (bell|cent(er|re)|feed))\\b",
+        "\\bunread\\b"
       ]
     },
     {
@@ -618,6 +739,100 @@
       "check": "`curl -sI http://<host>` answers with a redirect to `https://`.",
       "patterns": [
         "\\b(https|tls|ssl|hsts|mixed content|certificates?|domains?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-17",
+      "title": "Passkeys",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "People can add a passkey (WebAuthn) and sign in with it, next to the existing method. Use a maintained library; the server checks challenge, origin and relying-party id. Offer several passkeys per account and a safe recovery path.",
+      "check": "Register, sign out, sign in with the passkey; a replayed challenge and a wrong origin are refused.",
+      "patterns": [
+        "\\bpass[\\s-]?keys?\\b",
+        "\\bweb[\\s-]?authn\\b",
+        "\\b(mfa|2fa|two[\\s-]factor|multi[\\s-]factor|passwordless)\\b",
+        "\\bauthentication\\b"
+      ]
+    },
+    {
+      "id": "SEC-18",
+      "title": "Secret scanning",
+      "when": "core",
+      "module": "devsecops-and-deployment",
+      "build": "A scanner (`gitleaks` or the host's secret scanning) checks the working tree, the full history once, and every push; a verified secret blocks the pipeline. A leaked secret is revoked at the provider, not only deleted from the code.",
+      "check": "The scan passes on the repository, and a planted fake key on a test branch makes it fail.",
+      "patterns": [
+        "\\bsecrets?\\b",
+        "\\b(gitleaks|trufflehog)\\b",
+        "\\b(leaked|exposed|hard[\\s-]?coded) (keys?|tokens?|credentials?|passwords?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-19",
+      "title": "Malware scan on uploads",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "Uploads land in a private quarantine area, a worker scans them (for example ClamAV), and only clean files become available. Infected or unscannable files stay blocked and the person is told.",
+      "check": "The harmless EICAR test file is blocked; a clean file becomes available; with the scanner stopped, nothing is released.",
+      "patterns": [
+        "\\b(malware|virus(es)?|antivirus|clamav)\\b",
+        "\\buploads?\\b",
+        "\\bfile[\\s-]?(upload|picker|sharing)\\b"
+      ]
+    },
+    {
+      "id": "SEC-20",
+      "title": "Signed container images",
+      "when": "data",
+      "module": "devsecops-and-deployment",
+      "build": "The pipeline signs each image by digest (Sigstore `cosign`, keyless through the CI identity) and the deploy verifies signature and signer before running it. No container in the project: NOT APPLICABLE.",
+      "check": "The signed digest verifies against the expected identity; an unsigned image is refused by the deploy.",
+      "patterns": [
+        "\\b(containers?|docker\\w*|kubernetes|k8s) images?\\b",
+        "\\bsign\\w* (\\w+ ){0,3}(images?|containers?|artifacts?)\\b",
+        "\\b(docker\\w*|cosign|sigstore)\\b"
+      ]
+    },
+    {
+      "id": "SEC-21",
+      "title": "Encryption key rotation",
+      "when": "data",
+      "module": "security-hardening",
+      "build": "Keys carry an id and live in a key service or secret store. New data uses the newest key, old keys still decrypt until a job has re-encrypted their data, then they are retired. Rotate on a schedule and at once after exposure.",
+      "check": "Rotate in staging: old and new records both read, new records carry the new key id, sessions survive.",
+      "patterns": [
+        "\\b(encryption|signing|jwt|master|data|kms) keys?\\b",
+        "\\brotat\\w* (\\w+ ){0,3}(keys?|secrets?|credentials?)\\b",
+        "\\bkey rotation\\b",
+        "\\bencrypt\\w*\\b"
+      ]
+    },
+    {
+      "id": "SEC-22",
+      "title": "Minimum access for services",
+      "when": "server",
+      "module": "security-hardening",
+      "build": "Each service, job and pipeline has its own identity with only the tables, buckets and actions it uses; short-lived credentials where the host offers them. No shared admin key, no wildcard permission.",
+      "check": "With the app's own credentials, dropping a table, reading another service's bucket and changing a role are all refused.",
+      "patterns": [
+        "\\bleast[\\s-]privilege\\b",
+        "\\bminimum (access|permissions?|privileges?)\\b",
+        "\\b(iam|service accounts?|service roles?)\\b"
+      ]
+    },
+    {
+      "id": "SEC-23",
+      "title": "Bot detection",
+      "when": "server",
+      "module": "api-protection",
+      "build": "Sign-up, login, reset, public forms and paid calls have layered bot defence: rate limits, a honeypot, then an invisible challenge checked on the server (Turnstile, or the host's bot rules). Search crawlers and assistive technology are not locked out.",
+      "check": "A scripted submission without a valid token is refused; a person using only a keyboard gets through without a puzzle.",
+      "patterns": [
+        "\\b(anti[\\s-]?)?bots?\\b",
+        "\\b(captcha|recaptcha|hcaptcha|turnstile)\\b",
+        "\\b(spam|scrap(ers?|ing)|credential[\\s-]stuffing|fake accounts?)\\b",
+        "\\bsign[\\s-]?up\\b"
       ]
     },
     {
@@ -827,6 +1042,91 @@
       ]
     },
     {
+      "id": "RE-17",
+      "title": "Separate read and write models (CQRS)",
+      "when": "scale",
+      "module": "database-integrity",
+      "build": "Prepare: commands (writes that enforce the rules) and queries (reads shaped for a screen) are separate functions and never call each other. A separate read store comes only later.",
+      "check": "Every write goes through a command; once a read model exists, its lag is measured and it can be rebuilt from the source.",
+      "trigger": "Screens need joins or totals the write tables cannot serve within the p95 target after indexes and caching.",
+      "patterns": [
+        "\\bcqrs\\b",
+        "\\bread models?\\b",
+        "\\b(split|separate) (\\w+ ){0,2}(reads?|writes?)\\b",
+        "\\bmateriali[sz]ed views?\\b"
+      ]
+    },
+    {
+      "id": "RE-18",
+      "title": "Distributed locks",
+      "when": "scale",
+      "module": "scalability-and-reliability",
+      "build": "Prepare: put work that must run once at a time behind one `withLock(name, fn)` function, and prefer a unique constraint or an atomic statement where one is enough. The lock has an expiry and a fencing token.",
+      "check": "Two instances start the same job and one runs; a holder killed halfway frees the lock; a late holder's write is refused.",
+      "trigger": "A second instance or worker can start the same scheduled job or edit the same external resource.",
+      "patterns": [
+        "\\b(distributed|advisory|redis) locks?\\b",
+        "\\b(mutex|redlock)\\b",
+        "\\b(cron|scheduled) (jobs?|tasks?)\\b",
+        "\\brace conditions?\\b"
+      ]
+    },
+    {
+      "id": "RE-19",
+      "title": "Database sharding",
+      "when": "scale",
+      "module": "database-integrity",
+      "build": "Prepare only: every tenant-owned row carries its tenant id, ids are unique across databases, and all access goes through one data layer that could choose a database. Do not shard before the trigger.",
+      "check": "No query crosses tenants without saying so; the written plan names the shard key, how to move a tenant, and how to go back.",
+      "trigger": "Writes or data size outgrow the largest affordable primary after indexes, batching, partitioning and archiving.",
+      "patterns": [
+        "\\bshard\\w*\\b"
+      ]
+    },
+    {
+      "id": "RE-20",
+      "title": "Limit on jobs running at once",
+      "when": "data",
+      "module": "scalability-and-reliability",
+      "build": "Every queue and worker has a concurrency cap set from its tightest resource (database connections, memory, a provider's rate limit), plus a cap per customer so one account cannot fill the queue.",
+      "check": "Enqueue far more jobs than the cap; the number running never passes it and a second customer's job still starts.",
+      "patterns": [
+        "\\b(jobs?|workers?|tasks?) (running |run )?(at once|in parallel|concurren\\w+)\\b",
+        "\\bconcurren(cy|t)\\b",
+        "\\b(job )?queues?\\b",
+        "\\b(background|heavy) (jobs?|work|tasks?)\\b"
+      ]
+    },
+    {
+      "id": "RE-21",
+      "title": "WebSocket broadcast across instances",
+      "when": "scale",
+      "module": "scalability-and-reliability",
+      "build": "Prepare: all live messages go through one `publish(channel, message)` function; clients reconnect with backoff and fetch what they missed. Later the function publishes to Redis, Postgres `NOTIFY` or a managed service. No live feature: NOT APPLICABLE.",
+      "check": "Two clients on different instances both get a message; a client without access to a channel cannot subscribe; a reconnect loses nothing.",
+      "trigger": "Live connections are held by more than one instance, or the host is serverless and cannot hold them.",
+      "patterns": [
+        "\\bweb[\\s-]?sockets?\\b",
+        "\\b(real[\\s-]?time|live) (updates?|chat|messages?|notifications?|collaboration|data)\\b",
+        "\\bbroadcast\\w*\\b",
+        "\\bpub[\\s/-]?sub\\b"
+      ]
+    },
+    {
+      "id": "RE-22",
+      "title": "API gateway",
+      "when": "scale",
+      "module": "api-protection",
+      "build": "Prepare: authentication, limits, request ids and logging sit in one shared middleware, and the public API has a versioned prefix. A gateway can then take over the edge work. Record checks always stay in the service.",
+      "check": "Every route passes the shared layer; once a gateway exists, a request that goes around it is refused.",
+      "trigger": "Two or more backend services, or outside developers with their own keys and quotas, share one public API.",
+      "patterns": [
+        "\\b(api )?gateways?\\b",
+        "\\b(kong|apigee)\\b",
+        "\\bmicro[\\s-]?services?\\b"
+      ]
+    },
+    {
       "id": "OP-01",
       "title": "Error tracking",
       "when": "server",
@@ -943,6 +1243,76 @@
       "patterns": [
         "\\bmigrat(e|ion|ions)\\b",
         "\\b(databases?|sql|quer(y|ies)|postgres(ql)?|mysql|sqlite|supabase|prisma|drizzle|schema|orm)\\b"
+      ]
+    },
+    {
+      "id": "OP-11",
+      "title": "SLO and error budget",
+      "when": "data",
+      "module": "observability-and-alerting",
+      "build": "Each critical journey has a written availability and latency objective over 28 days. The allowed failure is the error budget; a policy says what stops when it is spent.",
+      "check": "A dashboard or query shows the current budget; a forced failure in staging spends it and fires the burn alert.",
+      "patterns": [
+        "\\b(slos?|slis?|slas?)\\b",
+        "\\berror budgets?\\b",
+        "\\bburn[\\s-]?rate\\b"
+      ]
+    },
+    {
+      "id": "OP-12",
+      "title": "Chaos tests",
+      "when": "scale",
+      "module": "load-and-qa-testing",
+      "build": "Prepare: list the failures the app claims to survive and automate one of them in staging (stop an instance, slow a dependency). Later run them on a schedule, each with a hypothesis, a limited reach and a stop switch. Production only with approval.",
+      "check": "The record shows hypothesis, fault, error rate, time to detect and time to recover; the stop switch was tried first.",
+      "trigger": "More than one instance or service, tier T3, or a launch where an outage would cost real money.",
+      "patterns": [
+        "\\bchaos\\b",
+        "\\b(failure|fault)[\\s-]injection\\b",
+        "\\bgame days?\\b",
+        "\\bresilien(ce|cy|t)\\b"
+      ]
+    },
+    {
+      "id": "OP-13",
+      "title": "API contract tests",
+      "when": "server",
+      "module": "load-and-qa-testing",
+      "build": "The API has one schema (OpenAPI, or shared Zod types). Tests check that responses match it, CI fails on a breaking change, and calls to outside APIs are checked against recorded, scrubbed examples.",
+      "check": "Rename a response field on a branch; CI fails before the frontend breaks.",
+      "patterns": [
+        "\\bcontract tests?\\b",
+        "\\b(openapi|swagger|pact)\\b",
+        "\\bbreaking changes?\\b",
+        "\\b(apis?|endpoints?|routes? handlers?|graphql|trpc)\\b"
+      ]
+    },
+    {
+      "id": "OP-14",
+      "title": "Blue-green deployment",
+      "when": "data",
+      "module": "devsecops-and-deployment",
+      "build": "The new version starts beside the old one, passes readiness and a smoke test, and then receives all traffic in one switch; the old one stays ready to take it back. Hosts with atomic deploys provide this.",
+      "check": "Under light load, switch and switch back: no failed request, and the time to return is recorded.",
+      "patterns": [
+        "\\bblue[\\s/-]?green\\b",
+        "\\b(zero|no)[\\s-]downtime\\b",
+        "\\bcanary\\b",
+        "\\b(deploy\\w*|releases?|ci|cd|pipelines?|rollbacks?|hosting|ship(ping)?)\\b"
+      ]
+    },
+    {
+      "id": "OP-15",
+      "title": "RTO and RPO set",
+      "when": "data",
+      "module": "database-integrity",
+      "build": "The user agrees two numbers: how long the app may be down (RTO) and how much data may be lost (RPO). Backup frequency and the recovery steps are chosen to meet them.",
+      "check": "The last restore drill measured both, and both are inside the target.",
+      "patterns": [
+        "\\b(rto|rpo)\\b",
+        "\\brecovery (time|point|objectives?|plan)\\b",
+        "\\bdisaster recovery\\b",
+        "\\bback[\\s-]?ups?\\b"
       ]
     }
   ]

@@ -2,6 +2,16 @@
 
 All notable changes to the `arkononion-ui-ux` skill. Dates are ISO 8601.
 
+## 0.6.0 — 2026-12-30
+
+### Added
+- 27 more items in the app baseline (97 in total): passkeys, secret scanning, malware scan on uploads, signed images, key rotation, minimum access for services, bot detection; CQRS, distributed locks, sharding, job concurrency limits, WebSocket broadcast, API gateway; SLO and error budget, chaos tests, contract tests, blue-green deployment, RTO and RPO; ETags, cancelled requests, batched writes, `EXPLAIN ANALYZE`; offline mode, unsaved-changes warning, reasons for disabled buttons, version history, notification inbox. CQRS, locks, sharding, broadcast, gateway and chaos tests are prepared with a trigger.
+- How-to detail for each in its owner module.
+- The router recognises short requests such as "Shard my database" as single tasks.
+
+### Changed
+- Handwritten text no longer names the number of baseline items, except in the README and one test.
+
 ## 0.5.0 — 2026-12-26
 
 ### Added

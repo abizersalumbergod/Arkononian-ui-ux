@@ -94,6 +94,8 @@ Find the worst offenders with the database's statement statistics (`pg_stat_stat
 | Error response | `Cache-Control: no-store` (or a few seconds for upstream-outage protection) |
 | Anything with `Set-Cookie` | Treat as private; CDNs often refuse to cache it |
 
+**ETags.** The tag names one version of one response: a row version, an `updated_at` of sufficient precision, or a hash of the body. It saves transfer always, and saves work only when the tag is known before the body is built. Send `Cache-Control: private, no-cache` with an `ETag` for personal data that may be revalidated; keep `no-store` for the most sensitive. A 304 repeats the `ETag` and `Cache-Control` headers. Compare weakly for `If-None-Match` (compression at the edge turns strong tags into `W/` ones). For `If-Match` on updates, compare a version inside the `UPDATE` and answer 412 when it is stale, 428 when it is missing on a record that needs it ([dashboard-engineering](dashboard-engineering.md) has the conflict view).
+
 ### 7. Redis cache rules
 
 Cache-aside (read cache, on miss load and store). Key format `v<schema>:<tenant>:<entity>:<id>`; bump the version to invalidate a whole class. TTL with random jitter of ten to twenty percent so keys do not expire together. One in-flight load per key (single-flight) so a popular expired key is rebuilt once. Short negative caching for "not found". Serve stale on upstream error when it is safe. Cap value size. Run the cache with an eviction policy (`allkeys-lru`) and a separate instance or database for queues and locks that need `noeviction`. When Redis is down: circuit breaker, fall through to the database for a bounded request rate, and alert.
@@ -107,6 +109,25 @@ explain (analyze, buffers) select id, total_minor from orders where owner_id = $
 select query, calls, round(total_exec_time::numeric, 1) as total_ms, round(mean_exec_time::numeric, 2) as mean_ms
 from pg_stat_statements order by total_exec_time desc limit 10;
 ```
+
+`ANALYZE` runs the statement. For a write, use `begin; explain (analyze, buffers) update ...; rollback;` on a copy or in staging, never on a hot production table. Read the plan from the inside out: a big gap between estimated and actual rows (refresh statistics), a filter that removes most rows it read (missing index), a sort or hash that spills to disk, a nested loop with a high loop count. Test with production-like volume; on a tiny table a sequential scan is correct. Keep the plan of each critical query with the report, so the next one can be compared.
+
+**Batched writes (Postgres)**
+
+```ts
+const CHUNK = 1000; // short transactions; also stays below the bind-parameter limit
+for (let i = 0; i < rows.length; i += CHUNK) {
+  const part = rows.slice(i, i + CHUNK);
+  await db.query(
+    `insert into events (id, user_id, kind, at)
+     select * from unnest($1::uuid[], $2::uuid[], $3::text[], $4::timestamptz[])
+     on conflict (id) do nothing`,                 // a retried chunk adds nothing twice
+    [part.map((r) => r.id), part.map((r) => r.userId), part.map((r) => r.kind), part.map((r) => r.at)],
+  );
+}
+```
+
+Use `COPY` for very large loads. Decide what a bad row does: validate before the insert and report row numbers, or load into a staging table first. For a stream of small events, flush at a size or after about a second, whichever comes first, and flush on shutdown; a crash loses the buffer, so anything that matters goes through a durable queue.
 
 **A query-count ceiling in a test (catches N+1)**
 

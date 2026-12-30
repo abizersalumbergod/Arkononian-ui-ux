@@ -76,6 +76,8 @@ Tier use: T0 needs stages 1-4, 6, 7, 9, 10; T1 adds 14; T2 adds 5, 8, 11, 12, 13
 
 Minimal base image pinned by digest; multi-stage build so build tools do not ship; run as a non-root user; read-only root filesystem where the app allows; no secrets in build arguments or layers; only the needed port exposed; `HEALTHCHECK` or platform probes; vulnerability scan on the built image; `.dockerignore` excludes `.env`, `.git` and local artifacts; one process per container with proper signal handling (`SIGTERM` reaches the app, see [scalability-and-reliability](scalability-and-reliability.md)).
 
+**Signing images.** Sign the digest, never a tag, right after the push: `cosign sign <registry>/<image>@sha256:...` in the CI job, keyless through its OIDC identity (`id-token: write` on that job only), so there is no signing key to keep. The deploy runs `cosign verify --certificate-identity <workflow> --certificate-oidc-issuer <issuer> <image>@sha256:...` and stops on failure; on Kubernetes an admission policy does the same. Checking only that some signature exists proves nothing: name the expected signer. Attach the SBOM and build provenance to the same digest. Keyless signing writes the repository and workflow name to a public log, so ask first for a private project.
+
 ### 5. Rollout strategies
 
 | Strategy | Use when | Rollback |
@@ -87,6 +89,8 @@ Minimal base image pinned by digest; multi-stage build so build tools do not shi
 | Managed platform (Vercel, Netlify and similar) | Atomic deploys with instant promotion | Promote the previous deployment |
 
 Automatic rollback triggers: error rate above a threshold for a window, p95 latency above the objective, failed readiness, failed synthetic journey.
+
+**Blue-green, step by step.** (1) Start green beside blue with the same configuration. (2) Wait for readiness, then run the smoke test against green directly. (3) Switch the balancer or alias in one step. (4) Watch errors and latency for a set time; switch back on a trigger above. (5) Let blue finish its requests and keep it ready until the window ends. Both versions share one database, so schema changes follow expand, migrate, contract ([database-integrity](database-integrity.md) §3). Background workers and scheduled jobs must not run twice while both are up. Check that the database has connections for two environments. One small server can do this with two processes behind its proxy.
 
 ### 6. Production deployment runbook (skeleton)
 
